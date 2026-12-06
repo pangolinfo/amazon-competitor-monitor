@@ -35,9 +35,9 @@ Amazon 競合監視, 価格追跡, カート, Buy Box, 相乗り, ベストセ�
 
 Amazon の競合監視で売り手が知りたいことは、だいたい決まっています。値下げされたか。カート（おすすめ出品、Buy Box）を取られたか。相乗りが増えたか。BSR が落ちたか。星1・星2のレビューが急に増えたか。
 
-汎用のページ変化検知を商品 URL に向けるのは、この用途には合いません。[changedetection.io](https://github.com/dgtlmoon/changedetection.io) のようなツールが見ているのは HTML です。プロキシもセレクタもブロック対策も自分で用意することになり、レイアウトが変わるとまた壊れます。通知が言うのは「ページが変わった」だけで、中身はカルーセルやレコメンド、別の郵便番号の配送文かもしれません。
+汎用のページ変化検知を商品 URL に向けるのは、この用途には合いません。[changedetection.io](https://github.com/dgtlmoon/changedetection.io) のようなツールが見ているのは HTML です。プロキシもセレクタもブロック対策も自分でやることになり、それでも次の改修で壊れることがあります。通知が言うのは「ページが変わった」だけで、中身はカルーセルやレコメンド、別の郵便番号の配送文かもしれません。
 
-このリポジトリは別のやり方です。[Pangolinfo](https://www.pangolinfo.com/) の API に ASIN を渡し、価格、取り消し線の参考価格、在庫、星評価、出品者、BSR、相乗りオファー、レビューを受け取ります。設定した対象を定期的に取得し、保存し、前回のスナップショットと比べます。フィールドが変わったら短い要約を書き、有効にしたチャネルへ通知し、その変化の種類に合わせた次の一手を添えます。Amazon の HTML は取りません。動かすのは自分のマシンか GitHub Actions です。ホスティングされた製品ではなく、公式の [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide) の代わりでもありません。
+このリポジトリは別のやり方です。[Pangolinfo](https://www.pangolinfo.com/) の API に ASIN を渡し、価格、取り消し線の参考価格、在庫、星評価、出品者、BSR、相乗りオファー、レビューを受け取ります。設定した対象を定期的に取得し、保存し、前回のスナップショットと比べます。フィールドが変わったら短い要約を書き、有効にしたチャネルへ通知し、その変化の種類に合わせた次の一手を添えます。Amazon の HTML は取りません。動かすのは自分のマシンか GitHub Actions です。代わりに運用してくれるサービスではなく、公式の [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide) の代わりでもありません。
 
 <p align="center">
   <img alt="Amazon 競合チェックの図。例示の ASIN、サイトコード、郵便番号、出品者名を scrapeapi.pangolinfo.com に送る。構造化 API は価格、星、出品者、BSR、相乗り、レビューを JSON で返す。前回と比べ、短い要約を書き、有効にしたチャネルへ通知し、次の一手を添える。変化がなければ送らない。Amazon の HTML は取得しない、と図の下に書いてある。" src="assets/hero.png" width="100%">
@@ -55,7 +55,7 @@ Amazon の競合監視で売り手が知りたいことは、だいたい決ま�
 
 - **手間。** 1 回の確認はドキュメントどおりの JSON です。商品詳細と相乗りは JSON で各 1 クレジットと書かれています。商品ページを全部落として CSS から価格を拾い直す必要はありません。競合を足すのは、同じ形のリクエストにもう一つの ASIN を足すことです。
 - **切れ方。** 応答には `code`、`message`、`pointCost` があります。`9204` はそのマーケットプレイスに ASIN が無いので、闇雲に再試行しても戻りません。`9206` はリダイレクトです。このランナーは行き先を自分では追いません。`9200` はタイムアウトで、1 回だけ再試行します。「ページが変わった」にはこの区別が無く、ブロックページも変化に見えます。
-- **広げ方。** 商品詳細、相乗り、キーワード、ベストセラーのドキュメントは同じ 13 のサイトコードです。`amz_us` と `amz_uk` から `amz_jp`、`amz_de`、`amz_es`、`amz_br` まで。[非同期 API](https://docs.pangolinfo.com/en-api-reference/amazonApi/amazonAsyncAPI) は高並行のコールバック経路で、ドキュメントの索引はアカウントあたり 100 超の同時リクエスト向けと書いています。このリポジトリが回すのは同期呼び出しで、決まった時刻のウォッチリスト向きです。あのホスティングされた処理系ではありません。
+- **広げ方。** 商品詳細、相乗り、キーワード、ベストセラーのドキュメントは同じ 13 のサイトコードです。`amz_us` と `amz_uk` から `amz_jp`、`amz_de`、`amz_es`、`amz_br` まで。[非同期 API](https://docs.pangolinfo.com/en-api-reference/amazonApi/amazonAsyncAPI) は高並行のコールバック経路で、ドキュメントの索引はアカウントあたり 100 超の同時リクエスト向けと書いています。このリポジトリが回すのは同期呼び出しで、決まった時刻のウォッチリスト向きです。あの大規模な非同期の仕組みではありません。
 
 <p align="center">
   <img alt="汎用の HTML 監視と、この ASIN モニターの比較。HTML 側は商品ページ URL を見て、マークアップやバナーやレイアウトの変化に反応する。セレクタとプロキシは自分持ち。API 側は ASIN とサイトコードを見て、価格、在庫、出品者、BSR、isFeatured を含む相乗り行を比べる。変化のあと、HTML 側は通知を自分で繋いだときのハッシュ。こちらは要約と、動いたフィールドと、次の一手。速度スコアも稼働率も書いていない。" src="assets/comparison.png" width="100%">
@@ -65,7 +65,7 @@ Amazon の競合監視で売り手が知りたいことは、だいたい決ま�
 
 オープンなリファレンス実装です。ウォッチリスト、公式 API、SQLite と JSON のスナップショット、フィールド差分、自分で開いた通知チャネル、GitHub Action。ライセンスは MIT。動く場所は自分のマシンか Actions です。
 
-ホスティングされた製品ではなく、AMZ Data Tracker の代わりでもありません。共有の監視対象、タスク履歴、グラフ、Excel や JSON の書き出しは Tracker 側です。英語の課金ドキュメントは、プランを Scraper API と AMZ Data Tracker で共有すると書いています。この README を書いた時点で、Tracker の英語入門は見当たりませんでした。下にリンクしているのは、そのとき開けた中国語ガイドです。
+代わりに運用してくれるサービスではなく、AMZ Data Tracker の代わりでもありません。共有の監視対象、タスク履歴、グラフ、Excel や JSON の書き出しは Tracker 側です。英語の課金ドキュメントは、プランを Scraper API と AMZ Data Tracker で共有すると書いています。この README を書いた時点で、Tracker の英語入門は見当たりませんでした。下にリンクしているのは、そのとき開けた中国語ガイドです。
 
 Pangolinfo のトークンが必要です。コンソールは [tool.pangolinfo.com](https://tool.pangolinfo.com/) です。`POST https://scrapeapi.pangolinfo.com/api/v1/auth` でも長期の Bearer を取れます。認証ガイドは長期の Bearer 資格情報だと説明しています。[課金ルール](https://docs.pangolinfo.com/en-help-center/amz-billing-subscription/basePlans)の Free は 60 クレジットです。商品詳細の JSON と相乗りはリクエストあたり 1 クレジットと書かれているので、レビューやキーワードやベストセラーを足す前の成功した一組は 2 クレジットです。応答の `pointCost` と突き合わせてください。プラン価格はこの README に写しません。課金ページが正です。
 
@@ -199,7 +199,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 | --- | --- | --- |
 | Webhook | `WEBHOOK_URL` | JSON。`text` は文章なので、Slack の incoming webhook でも表示できます。`changes` はフラットなフィールド一覧。`alerts` は ASIN ごとに `watched`、`fields`、`summary`、`suggestions` をまとめ、CRM や自前のエンドポイントが受け取れます。 |
 | メール | `SMTP_HOST`、`SMTP_FROM`、`SMTP_TO`。ふつうは `SMTP_USERNAME` と `SMTP_PASSWORD` も | 同じ文章。ポートは既定 587 で STARTTLS。暗黙の TLS（よくあるのは 465）は `SMTP_SSL=true` と `SMTP_STARTTLS=false`。SMTP が中途半端だと、取得の前に実行が止まります。 |
-| Feishu または Lark | `FEISHU_WEBHOOK_URL` | カスタムボットのテキスト。署名チェックがあるボットだけ `FEISHU_WEBHOOK_SECRET`。本文にキーワードが要るボットだけ `FEISHU_KEYWORD`。Feishu と Lark は同じペイロードです。ボットが渡した hook URL を貼ります。`notify.json` の type `lark` は `feishu` の別名です。 |
+| Feishu または Lark | `FEISHU_WEBHOOK_URL` | カスタムボットのテキスト。署名チェックがあるボットだけ `FEISHU_WEBHOOK_SECRET`。本文にキーワードが要るボットだけ `FEISHU_KEYWORD`。Feishu と Lark は同じペイロードです。ボットが渡した hook URL を貼ります。`notify.json` の type `lark` は `feishu` の別名、`wechat_work` は `wecom` の別名です。 |
 | WeCom（企业微信） | `WECOM_WEBHOOK_URL` | グループボットのテキスト。任意の `WECOM_MENTIONED` はカンマ区切りの userid、または `@all`。部屋を鳴らしたくなければ空のまま。 |
 | Apprise | `APPRISE_URLS` | Discord、Telegram、Microsoft Teams、PagerDuty など、Apprise がすでに受ける URL への任意の出口。`pip install 'amazon-competitor-monitor[apprise]'`。未設定なら既定の実行は Apprise を読み込みません。 |
 

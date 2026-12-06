@@ -101,8 +101,8 @@ class AlertMessage:
                 lines.append(f"Suggestion ({suggestion.label}): {suggestion.text}")
             lines.append("")
         lines.append(
-            "Suggestions are a first pass for whoever is watching the ASIN. "
-            "They are not an Amazon policy call, and they do not promise the outcome."
+            "The suggestion is a first look. It is not an official rule, "
+            "and it does not promise what happens next."
         )
         return "\n".join(lines).rstrip() + "\n"
 

@@ -37,7 +37,7 @@ Quien busca monitoreo de competidores en Amazon suele querer unas respuestas con
 
 Apuntar un vigilante genérico de páginas a la URL de un producto de Amazon encaja mal. Una herramienta como [changedetection.io](https://github.com/dgtlmoon/changedetection.io) mira HTML. El proxy, el selector y los bloqueos los llevas tú, y aun así se puede caer cuando cambie el diseño. La alerta solo dice que la página cambió. Puede ser un carrusel, una fila de recomendaciones o el texto de envío de otro código postal.
 
-Este repositorio hace el otro trabajo. Usa la API de [Pangolinfo](https://www.pangolinfo.com/) para pedir, por ASIN, precio, precio tachado, stock, estrellas, vendedor, ranking de más vendidos, ofertas de otros vendedores y reseñas. Con una periodicidad trae esos campos de los objetivos que configuraste, los guarda y los compara con la instantánea anterior. Si un campo cambia, escribe un resumen corto, manda una alerta por los canales que tengas activos y añade un paso siguiente preliminar para ese tipo de cambio. No descarga el HTML de Amazon. Lo ejecutas tú. No es un producto alojado y no sustituye al [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide).
+Este repositorio va por otro lado. Usa la API de [Pangolinfo](https://www.pangolinfo.com/) para pedir, por ASIN, precio, precio tachado, stock, estrellas, vendedor, ranking de más vendidos, ofertas de otros vendedores y reseñas. Cada cierto tiempo trae esos campos de los objetivos que configuraste, los guarda y los compara con la instantánea anterior. Si un campo cambia, escribe un resumen corto, manda una alerta por los canales que tengas activos y añade una sugerencia de qué mirar después. No descarga el HTML de Amazon. Lo ejecutas tú. No es un producto alojado y no sustituye al [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide).
 
 <p align="center">
   <img alt="Esquema de una comprobación de competidores en Amazon. Una lista con un ASIN de ejemplo, código de sitio, código postal y nombre de vendedor se envía a scrapeapi.pangolinfo.com. La API estructurada devuelve JSON de precio, estrellas, vendedor, ranking, ofertas de otros vendedores y reseñas. El monitor lo compara con la instantánea anterior, escribe un resumen corto, manda una alerta por los canales activos y añade un paso siguiente. Si no hay cambio, no envía nada. El pie dice que no se descarga el HTML de Amazon." src="assets/hero.png" width="100%">
@@ -185,7 +185,7 @@ Las instantáneas quedan en `data/monitor.sqlite3` y `data/snapshots/`. `data/` 
 
 ## Alertas {#alerts}
 
-Un cambio es un campo documentado que se mueve entre dos instantáneas correctas. La alerta dice qué ASIN se vigilaba, qué campos cambiaron, un resumen corto y una sugerencia preliminar para ese tipo de cambio.
+Un cambio es un campo documentado que se mueve entre dos instantáneas correctas. La alerta dice qué ASIN se vigilaba, qué campos cambiaron, un resumen corto y una sugerencia de qué mirar después.
 
 La sugerencia sirve para decidir qué mirar después: la oferta destacada que perdiste, una bajada de precio de un competidor, un vendedor nuevo, un ranking peor, un salto de reseñas bajas, un cambio en el texto de stock y los otros tipos que el diff ya emite. Es una primera mirada. No es un juicio de política de Amazon y no promete que igualar el precio o contestar una reseña vaya a funcionar.
 
@@ -199,7 +199,7 @@ Si no existe `config/notify.json`, un canal se enciende cuando sus variables est
 | --- | --- | --- |
 | Webhook | `WEBHOOK_URL` | JSON. `text` es texto llano, así que un incoming webhook de Slack puede mostrarlo. `changes` es la lista plana de campos. `alerts` agrupa cada ASIN con `watched`, `fields`, `summary` y `suggestions` para un CRM o tu propio endpoint. |
 | Correo | `SMTP_HOST`, `SMTP_FROM`, `SMTP_TO`. Normalmente también `SMTP_USERNAME` y `SMTP_PASSWORD` | El mismo texto. El puerto por defecto es 587 con STARTTLS. Para TLS implícito, a menudo el puerto 465, pon `SMTP_SSL=true` y `SMTP_STARTTLS=false`. Un SMTP a medias detiene la ejecución antes de cualquier descarga. |
-| Feishu o Lark | `FEISHU_WEBHOOK_URL` | Texto de bot personalizado. `FEISHU_WEBHOOK_SECRET` opcional si el bot comprueba la firma. `FEISHU_KEYWORD` opcional si el bot exige una palabra en el texto. Feishu y Lark usan la misma carga. Pega la URL de hook que te dio el bot. En `notify.json` el tipo `lark` es un alias de `feishu`. |
+| Feishu o Lark | `FEISHU_WEBHOOK_URL` | Texto de bot personalizado. `FEISHU_WEBHOOK_SECRET` opcional si el bot comprueba la firma. `FEISHU_KEYWORD` opcional si el bot exige una palabra en el texto. Feishu y Lark usan la misma carga. Pega la URL de hook que te dio el bot. En `notify.json` el tipo `lark` es un alias de `feishu`, y `wechat_work` es un alias de `wecom`. |
 | WeCom (企业微信) | `WECOM_WEBHOOK_URL` | Texto del bot de grupo. `WECOM_MENTIONED` opcional es una lista de userid separada por comas, o `@all`. Déjalo vacío si no quieres avisar a la sala. |
 | Apprise | `APPRISE_URLS` | Salida opcional para Discord, Telegram, Microsoft Teams, PagerDuty y otras URL que Apprise ya admite. Instálalo con `pip install 'amazon-competitor-monitor[apprise]'`. Si no lo configuras, la ejecución por defecto no importa Apprise. |
 
@@ -386,7 +386,7 @@ Guías que se abrieron al escribir este archivo:
 </details>
 
 <details>
-<summary>¿Qué endpoints llama este repo?</summary>
+<summary>¿Qué llamadas hace este repositorio?</summary>
 
 <p><code>POST /api/v1/scrape</code> con <code>amzProductDetail</code> y, si los activas, <code>amzReviewV2</code>, <code>amzKeyword</code> y <code>amzBestSellers</code>. Los otros vendedores usan <code>POST /api/v1/scrape/follow-seller</code>. Reseñas, palabra clave y más vendidos siguen apagados hasta que los enciendas. Las páginas de referencia están en la sección de endpoints.</p>
 </details>

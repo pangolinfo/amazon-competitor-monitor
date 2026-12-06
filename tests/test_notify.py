@@ -74,7 +74,7 @@ class PayloadTests(unittest.TestCase):
         self.assertIn("Fields:", payload["text"])
         self.assertIn("Summary:", payload["text"])
         self.assertIn("Suggestion (", payload["text"])
-        self.assertIn("not an Amazon policy call", payload["text"])
+        self.assertIn("not an official rule", payload["text"])
 
     def test_case_suggestions_are_decision_shaped(self):
         lost = next(item for item in diff_snapshots(*_load("01-featured-offer")) if item["kind"] == "featured_offer_lost")
@@ -185,6 +185,15 @@ class ChannelTests(unittest.TestCase):
         )
         with self.assertRaises(NotifyError):
             channel.send(self._message())
+
+    def test_feishu_without_secret_omits_the_signature(self):
+        posted = []
+        channel = FeishuChannel("https://example.test/feishu", opener=_capture(posted))
+        channel.send(self._message())
+        body = posted[0]["body"]
+        self.assertEqual(set(body), {"msg_type", "content"})
+        self.assertNotIn("sign", body)
+        self.assertNotIn("timestamp", body)
 
     def test_wecom_text_mentions_and_truncates(self):
         posted = []
@@ -387,8 +396,35 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(channels[2].password, "s3cret")
 
     def test_example_file_loads_as_all_disabled(self):
+        raw = json.loads((ROOT / "config" / "notify.example.json").read_text(encoding="utf-8"))
+        by_type = {item["type"]: item for item in raw["channels"]}
+        self.assertTrue(all(item["enabled"] is False for item in raw["channels"]))
+        self.assertEqual(by_type["feishu"]["keyword_env"], "FEISHU_KEYWORD")
+        self.assertEqual(by_type["wecom"]["mentioned_env"], "WECOM_MENTIONED")
         channels = channels_from_file(ROOT / "config" / "notify.example.json", {"WEBHOOK_URL": "https://example.test/hook"})
         self.assertEqual(channels, [])
+
+    def test_wechat_work_alias_is_the_wecom_channel(self):
+        spec = {
+            "channels": [
+                {
+                    "type": "wechat_work",
+                    "enabled": True,
+                    "url_env": "WECOM_WEBHOOK_URL",
+                    "mentioned_env": "WECOM_MENTIONED",
+                }
+            ]
+        }
+        with self._file(spec) as path:
+            channels = channels_from_file(
+                path,
+                {
+                    "WECOM_WEBHOOK_URL": "https://example.test/wecom",
+                    "WECOM_MENTIONED": "alice",
+                },
+            )
+        self.assertEqual(channels[0].name, "wecom")
+        self.assertEqual(channels[0].mentioned, ["alice"])
 
     def test_plugin_module_is_imported_before_the_channel_list(self):
         import sys

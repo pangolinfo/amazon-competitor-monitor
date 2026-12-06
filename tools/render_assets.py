@@ -208,7 +208,7 @@ def comparison():
     rows = [
         ("What you point at", "A product page URL", "An ASIN and a site code"),
         ("What changes", "Markup, banners, layout", "price, stock, seller, BSR, offers"),
-        ("Who maintains parsing", "You, per page", "The platform"),
+        ("Who maintains parsing", "You, per page", "Pangolinfo's API"),
         ("Proxies and blocks", "Yours to operate", "Handled with the API call"),
         ("Follow sellers", "Not a field on the HTML diff", "Offer rows, including isFeatured"),
         ("Another competitor", "Another selector set", "Another ASIN on the same call"),

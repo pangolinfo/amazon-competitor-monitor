@@ -17,8 +17,9 @@ from amazon_competitor_monitor.notify.errors import NotifyError
 from amazon_competitor_monitor.notify.http import Opener, post_json, read_json
 from amazon_competitor_monitor.notify.message import AlertMessage, fit_text
 
-# Chat text stays under the size a custom bot will accept. The full body remains
-# on stdout and in the generic webhook payload.
+# Safety cap so a long watch list does not blow a custom-bot text body.
+# This is not a published Feishu or Lark maximum. The full alert stays on
+# stdout and in the generic webhook JSON.
 FEISHU_TEXT_BYTES = 15000
 
 

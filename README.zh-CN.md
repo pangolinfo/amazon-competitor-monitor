@@ -201,7 +201,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 | --- | --- | --- |
 | Webhook | `WEBHOOK_URL` | JSON。`text` 是可读的一段话，Slack incoming webhook 可以直接显示。`changes` 是摊平的字段列表。`alerts` 按 ASIN 分组，带 `watched`、`fields`、`summary`、`suggestions`，方便 CRM 或你自己的接口收下。 |
 | 邮件 | `SMTP_HOST`、`SMTP_FROM`、`SMTP_TO`。通常还要 `SMTP_USERNAME` 和 `SMTP_PASSWORD` | 同一段可读提醒。端口默认 587，走 STARTTLS。隐式 TLS（常见是 465）设 `SMTP_SSL=true`，并把 `SMTP_STARTTLS=false`。SMTP 只配了一半，会在任何拉取之前停掉这次运行。 |
-| 飞书或 Lark | `FEISHU_WEBHOOK_URL` | 自定义机器人的文本消息。机器人开了签名校验时再设 `FEISHU_WEBHOOK_SECRET`。机器人要求正文带关键词时再设 `FEISHU_KEYWORD`。飞书和 Lark 用同一份消息体。把机器人给你的 hook 地址贴进去。在 `notify.json` 里，类型 `lark` 是 `feishu` 的别名。 |
+| 飞书或 Lark | `FEISHU_WEBHOOK_URL` | 自定义机器人的文本消息。机器人开了签名校验时再设 `FEISHU_WEBHOOK_SECRET`。机器人要求正文带关键词时再设 `FEISHU_KEYWORD`。飞书和 Lark 用同一份消息体。把机器人给你的 hook 地址贴进去。在 `notify.json` 里，类型 `lark` 是 `feishu` 的别名，`wechat_work` 是 `wecom` 的别名。 |
 | 企业微信 | `WECOM_WEBHOOK_URL` | 群机器人文本。可选的 `WECOM_MENTIONED` 是逗号分隔的 userid，或 `@all`。不想打扰群里的人就留空。 |
 | Apprise | `APPRISE_URLS` | 可选的出口，用来接 Discord、Telegram、Microsoft Teams、PagerDuty，以及 Apprise 已经支持的其他 URL。安装：`pip install 'amazon-competitor-monitor[apprise]'`。不设置的话，默认运行不会导入它。 |
 

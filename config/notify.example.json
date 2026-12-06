@@ -21,12 +21,14 @@
       "type": "feishu",
       "enabled": false,
       "url_env": "FEISHU_WEBHOOK_URL",
-      "secret_env": "FEISHU_WEBHOOK_SECRET"
+      "secret_env": "FEISHU_WEBHOOK_SECRET",
+      "keyword_env": "FEISHU_KEYWORD"
     },
     {
       "type": "wecom",
       "enabled": false,
-      "url_env": "WECOM_WEBHOOK_URL"
+      "url_env": "WECOM_WEBHOOK_URL",
+      "mentioned_env": "WECOM_MENTIONED"
     },
     {
       "type": "apprise",

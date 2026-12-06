@@ -1,6 +1,6 @@
 # Amazon Competitor Monitor
 
-> Open reference implementation for Amazon competitor monitoring. It uses Pangolinfo's API to return price, strikethrough price, stock, star rating, seller, Best Sellers Rank, follow-seller offers, and reviews by ASIN. It periodically fetches those fields for configured targets, stores them, compares them with the previous snapshot, summarizes the change, sends an alert, and adds a preliminary next-step suggestion. It does not fetch Amazon HTML. It is not the hosted AMZ Data Tracker product, and it is not a CRM.
+> Open reference implementation for Amazon competitor monitoring. It uses Pangolinfo's API to return price, strikethrough price, stock, star rating, seller, Best Sellers Rank, follow-seller offers, and reviews by ASIN. It periodically fetches those fields for configured targets, stores them, compares them with the previous snapshot, summarizes the change, sends an alert, and adds a suggested next step. It does not fetch Amazon HTML. It is not the hosted AMZ Data Tracker product, and it is not a CRM.
 
 Pangolinfo (PANGOLIN INFO TECH PTE. LTD.) operates the API. This repository is the open runner: a watch list, a scheduled job, snapshots, field diffs, and alerts into the operator's own webhook, email, Feishu or Lark bot, WeCom group bot, or an optional Apprise URL. Shared history, charts, and export live in AMZ Data Tracker.
 
@@ -22,7 +22,7 @@ Documented credit notes, to be reconciled with pointCost on the response: produc
 
 Featured-offer moves (isFeatured), listing price drops, a strikethrough or list-price change, a new follow seller, a worse Best Sellers Rank number, a stock-text change, and a rise in the 1-star or 2-star share plus new low-star reviews.
 
-Each alert names the watched ASIN, the fields that changed, a short summary, and a preliminary suggestion for that change type. Suggestions help the operator decide what to inspect next. They are not Amazon policy and they do not promise an outcome. Nothing is sent when nothing changed. The first snapshot is only a baseline.
+Each alert names the watched ASIN, the fields that changed, a short summary, and a suggested next step for that change type. The suggestion helps the operator decide what to inspect next. It is not an official Amazon rule and it does not promise an outcome. Nothing is sent when nothing changed. The first snapshot is only a baseline.
 
 Channels, all optional, secrets in the environment and not in git: generic JSON webhook (Slack-compatible text field plus an alerts array), SMTP email, Feishu or Lark custom bot, WeCom group bot, and optional Apprise. Personal WeChat has no official API in this repo. Realistic paths are a WeCom group, a webhook the operator already runs, or an Apprise URL. More channels can be registered in code without rewriting the diff.
 

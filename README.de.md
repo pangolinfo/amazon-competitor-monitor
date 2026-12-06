@@ -37,7 +37,7 @@ Wer nach Amazon-Wettbewerbsbeobachtung sucht, will meist ein paar klare Antworte
 
 Einen generischen Page-Watcher auf eine Amazon-Produkt-URL zu richten, passt dazu schlecht. Ein Werkzeug wie [changedetection.io](https://github.com/dgtlmoon/changedetection.io) sieht HTML. Proxy, Selektor und Sperren bleiben bei dir, und beim nächsten Umbau der Seite kann das wieder kippen. Der Hinweis heißt nur: die Seite hat sich geändert. Das kann ein Karussell sein, eine Empfehlungszeile oder ein Liefertext für eine andere Postleitzahl.
 
-Dieses Repository macht die andere Arbeit. Es holt über die API von [Pangolinfo](https://www.pangolinfo.com/) zu einer ASIN Preis, Streichpreis, Bestand, Sterne, Verkäufer, Bestseller-Rang, Angebote weiterer Verkäufer und Bewertungen. Im Takt lädt es diese Felder für die Ziele, die du eingetragen hast, speichert sie und vergleicht sie mit dem letzten Schnappschuss. Hat sich ein Feld geändert, schreibt es eine kurze Zusammenfassung, schickt einen Hinweis auf die Kanäle, die du eingeschaltet hast, und hängt einen ersten Vorschlag für diese Art von Änderung an. Es lädt kein Amazon-HTML. Du führst es selbst aus. Es ist kein gehostetes Produkt und ersetzt den [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide) nicht.
+Dieses Repository geht den anderen Weg. Es holt über die API von [Pangolinfo](https://www.pangolinfo.com/) zu einer ASIN Preis, Streichpreis, Bestand, Sterne, Verkäufer, Bestseller-Rang, Angebote weiterer Verkäufer und Bewertungen. In festen Abständen lädt es diese Felder für die Ziele, die du eingetragen hast, speichert sie und vergleicht sie mit dem letzten Schnappschuss. Hat sich ein Feld geändert, schreibt es eine kurze Zusammenfassung, schickt einen Hinweis auf die Kanäle, die du eingeschaltet hast, und hängt einen ersten Vorschlag für diese Art von Änderung an. Es lädt kein Amazon-HTML. Du führst es selbst aus. Es ist kein gehostetes Produkt und ersetzt den [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide) nicht.
 
 <p align="center">
   <img alt="Ablauf einer Amazon-Wettbewerbsprüfung. Eine Beobachtungsliste mit Beispiel-ASIN, Site-Code, Postleitzahl und Verkäufername geht an scrapeapi.pangolinfo.com. Die strukturierte API liefert JSON zu Preis, Sternen, Verkäufer, Bestseller-Rang, weiteren Angeboten und Bewertungen. Der Monitor vergleicht das mit dem letzten Schnappschuss, schreibt eine kurze Zusammenfassung, schickt einen Hinweis auf die eingeschalteten Kanäle und hängt einen nächsten Schritt an. Ohne Änderung wird nichts gesendet. Die Fußzeile sagt, dass kein Amazon-HTML geladen wird." src="assets/hero.png" width="100%">
@@ -63,7 +63,7 @@ An den drei Punkten, nach denen Verkäufer fragen, sitzt der Unterschied:
 
 ## Dieses Repo {#scope}
 
-Das ist die offene Referenzumsetzung: Beobachtungsliste, offizielle API, Schnappschüsse in SQLite und JSON, Feld-Diffs, Hinweise auf Kanäle, die du einstellst, und eine GitHub Action. Lizenz MIT. Es läuft auf deinem Rechner oder in Actions.
+Das ist die offene Referenzimplementierung: Beobachtungsliste, offizielle API, Schnappschüsse in SQLite und JSON, Feld-Diffs, Hinweise auf Kanäle, die du einstellst, und eine GitHub Action. Lizenz MIT. Es läuft auf deinem Rechner oder in Actions.
 
 Es ist kein gehostetes Produkt und ersetzt den AMZ Data Tracker nicht. Gemeinsame Listen, Aufgabenhistorie, Diagramme und Export nach Excel oder JSON liegen in dem Produkt. Die englische Abrechnung beschreibt die Pläne als gemeinsam für die Scraper API und den AMZ Data Tracker. Eine englische Einführungsseite für den Tracker war beim Schreiben dieser Datei nicht erreichbar. Unten stehen die chinesischen Anleitungen, die sich damals geöffnet haben.
 
@@ -126,7 +126,7 @@ curl -X POST "https://scrapeapi.pangolinfo.com/api/v1/scrape" \
 ## Aufbau {#architecture}
 
 <p align="center">
-  <img alt="Aufbau der Referenzumsetzung. Eine JSON-Beobachtungsliste geht in einen Runner, der Beispielziele und einen fehlenden API-Schlüssel überspringt. Der Client schickt ein Bearer-Token an scrapeapi.pangolinfo.com. Parser sind amzProductDetail, der Follow-Seller-Endpunkt, amzReviewV2, amzKeyword und amzBestSellers. Schnappschüsse landen in SQLite und JSON. Der Feldvergleich erzeugt einen Textbericht und Hinweise per Webhook, E-Mail, Feishu oder WeCom, mit Zusammenfassung und nächstem Schritt." src="assets/architecture.png" width="100%">
+  <img alt="Aufbau der Referenzimplementierung. Eine JSON-Beobachtungsliste geht in einen Runner, der Beispielziele und einen fehlenden API-Schlüssel überspringt. Der Client schickt ein Bearer-Token an scrapeapi.pangolinfo.com. Parser sind amzProductDetail, der Follow-Seller-Endpunkt, amzReviewV2, amzKeyword und amzBestSellers. Schnappschüsse landen in SQLite und JSON. Der Feldvergleich erzeugt einen Textbericht und Hinweise per Webhook, E-Mail, Feishu oder WeCom, mit Zusammenfassung und nächstem Schritt." src="assets/architecture.png" width="100%">
 </p>
 
 <p align="center">
@@ -199,7 +199,7 @@ Fehlt `config/notify.json`, geht ein Kanal an, sobald seine Variablen gesetzt si
 | --- | --- | --- |
 | Webhook | `WEBHOOK_URL` | JSON. `text` ist Klartext, den ein Slack-Incoming-Webhook anzeigen kann. `changes` ist die flache Feldliste. `alerts` gruppiert jede ASIN mit `watched`, `fields`, `summary` und `suggestions` für ein CRM oder deinen eigenen Endpunkt. |
 | E-Mail | `SMTP_HOST`, `SMTP_FROM`, `SMTP_TO`. Meist auch `SMTP_USERNAME` und `SMTP_PASSWORD` | Derselbe Klartext. Port standardmäßig 587 mit STARTTLS. Für implizites TLS, oft Port 465, `SMTP_SSL=true` und `SMTP_STARTTLS=false`. Ein halb gesetzter SMTP-Block stoppt den Lauf vor jedem Abruf. |
-| Feishu oder Lark | `FEISHU_WEBHOOK_URL` | Text eines Custom Bots. Optionales `FEISHU_WEBHOOK_SECRET`, wenn der Bot die Signatur prüft. Optionales `FEISHU_KEYWORD`, wenn der Bot ein Schlüsselwort im Text verlangt. Feishu und Lark nutzen dieselbe Nutzlast. Füge die Hook-URL ein, die der Bot dir gibt. In `notify.json` ist der Typ `lark` ein Alias von `feishu`. |
+| Feishu oder Lark | `FEISHU_WEBHOOK_URL` | Text eines Custom Bots. Optionales `FEISHU_WEBHOOK_SECRET`, wenn der Bot die Signatur prüft. Optionales `FEISHU_KEYWORD`, wenn der Bot ein Schlüsselwort im Text verlangt. Feishu und Lark nutzen dieselbe Nutzlast. Füge die Hook-URL ein, die der Bot dir gibt. In `notify.json` ist der Typ `lark` ein Alias von `feishu`, und `wechat_work` ein Alias von `wecom`. |
 | WeCom (企业微信) | `WECOM_WEBHOOK_URL` | Text des Gruppen-Bots. Optionales `WECOM_MENTIONED` ist eine kommagetrennte Userid-Liste oder `@all`. Leer lassen, wenn der Raum nicht angepingt werden soll. |
 | Apprise | `APPRISE_URLS` | Optionaler Ausgang für Discord, Telegram, Microsoft Teams, PagerDuty und andere URLs, die Apprise schon kann. Installation: `pip install 'amazon-competitor-monitor[apprise]'`. Ungesetzt importiert der Standardlauf Apprise nicht. |
 
