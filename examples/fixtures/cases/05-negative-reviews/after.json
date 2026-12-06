@@ -1,0 +1,90 @@
+{
+  "example": true,
+  "note": "EXAMPLE FIXTURE. Not a live Amazon response.",
+  "captured_at": "2026-12-02T12:00:00Z",
+  "target_id": "example-reviews",
+  "asin": "B0EXAMPLE5",
+  "site": "amz_es",
+  "label": "Example yoga mat",
+  "our_seller": null,
+  "product_detail": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "product": {
+      "asin": "B0EXAMPLE5",
+      "title": "Example yoga mat",
+      "price": "29,90€",
+      "strikethroughPrice": null,
+      "star": "4.2",
+      "rating": "(328)",
+      "brand": "Example Brand",
+      "seller": {"name": "Taller Norte", "id": "AEXAMPLE0006", "link": "", "hasLink": true},
+      "shipper": "Taller Norte",
+      "delivery": {"deliveryTime": "viernes, 12 de diciembre", "fastestDelivery": ""},
+      "inStock": "En stock",
+      "followSeller": "",
+      "sales": "",
+      "ratingDistribution": [
+        {"star": "5 star", "percentage": "61%"},
+        {"star": "4 star", "percentage": "16%"},
+        {"star": "3 star", "percentage": "6%"},
+        {"star": "2 star", "percentage": "6%"},
+        {"star": "1 star", "percentage": "11%"}
+      ],
+      "category_name": "Esterillas de yoga",
+      "parentAsin": "B0EXAMPL5P",
+      "bestSellersRank": "#540 in Deportes",
+      "bestSellersRankItems": [
+        {"link": "/gp/bestsellers/sports/example-es", "text": "#540 in Deportes"}
+      ]
+    }
+  },
+  "follow_seller": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "items": [
+      {
+        "options": "Nuevo",
+        "price": "29,90€",
+        "delivery": "viernes, 12 de diciembre",
+        "shipsFrom": "Taller Norte",
+        "soldBy": "Taller Norte",
+        "hasSoldByLink": true,
+        "isFeatured": true
+      }
+    ]
+  },
+  "reviews": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "totalReviews": "328",
+    "results": [
+      {
+        "reviewId": "REXAMPLE000",
+        "star": "5.0 out of 5 stars",
+        "title": "Example: happy with it",
+        "date": "1 de noviembre de 2026",
+        "purchased": true
+      },
+      {
+        "reviewId": "REXAMPLE001",
+        "star": "1.0 out of 5 stars",
+        "title": "Example: seam split in a week",
+        "date": "2 de diciembre de 2026",
+        "purchased": true
+      },
+      {
+        "reviewId": "REXAMPLE002",
+        "star": "2.0 out of 5 stars",
+        "title": "Example: smell did not fade",
+        "date": "3 de diciembre de 2026",
+        "purchased": true
+      }
+    ]
+  },
+  "keyword": {"ok": true, "skipped": true},
+  "best_sellers": {"ok": true, "skipped": true}
+}

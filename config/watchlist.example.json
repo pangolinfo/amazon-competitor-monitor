@@ -1,0 +1,53 @@
+{
+  "notes": "EXAMPLE. Targets with example true are not sent to the API. Copy this file to config/watchlist.json, replace the ASINs, and set example to false.",
+  "alerts": {
+    "negative_review_percentage_points": 5,
+    "new_critical_reviews": 2
+  },
+  "targets": [
+    {
+      "id": "example-us-kettle",
+      "example": true,
+      "label": "Example stainless kettle",
+      "asin": "B0EXAMPLE1",
+      "site": "amz_us",
+      "zipcode": "10041",
+      "our_seller": "Northline Home",
+      "product_detail": true,
+      "follow_seller": true,
+      "reviews": {
+        "enabled": false,
+        "page_count": 1,
+        "filter_by_star": "all_stars",
+        "sort_by": "recent",
+        "format_type": "current_format",
+        "media_type": "all_contents"
+      },
+      "keyword": {
+        "enabled": false,
+        "content": "stainless kettle"
+      },
+      "best_sellers": {
+        "enabled": false,
+        "content": "kitchen"
+      }
+    },
+    {
+      "id": "example-jp-stand",
+      "example": true,
+      "label": "Example headphone stand",
+      "asin": "B0EXAMPLE4",
+      "site": "amz_jp",
+      "zipcode": "100-0004",
+      "product_detail": true,
+      "follow_seller": true,
+      "reviews": {
+        "enabled": false,
+        "page_count": 1,
+        "filter_by_star": "critical",
+        "sort_by": "recent",
+        "format_type": "current_format"
+      }
+    }
+  ]
+}

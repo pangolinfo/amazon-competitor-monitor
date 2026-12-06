@@ -1,0 +1,62 @@
+{
+  "example": true,
+  "note": "EXAMPLE FIXTURE. Not a live Amazon response.",
+  "captured_at": "2026-12-02T12:00:00Z",
+  "target_id": "example-bsr",
+  "asin": "B0EXAMPLE4",
+  "site": "amz_jp",
+  "label": "Example headphone stand",
+  "our_seller": null,
+  "product_detail": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "product": {
+      "asin": "B0EXAMPLE4",
+      "title": "Example headphone stand",
+      "price": "￥2,480",
+      "strikethroughPrice": null,
+      "star": "4.2",
+      "rating": "(210)",
+      "brand": "Example Brand",
+      "seller": {"name": "Example Shop Tokyo", "id": "AEXAMPLE0005", "link": "", "hasLink": true},
+      "shipper": "Example Shop Tokyo",
+      "delivery": {"deliveryTime": "12月10日", "fastestDelivery": ""},
+      "inStock": "In Stock",
+      "followSeller": "",
+      "sales": "",
+      "ratingDistribution": [
+        {"star": "5 star", "percentage": "58%"},
+        {"star": "4 star", "percentage": "24%"},
+        {"star": "3 star", "percentage": "10%"},
+        {"star": "2 star", "percentage": "4%"},
+        {"star": "1 star", "percentage": "4%"}
+      ],
+      "category_name": "Headphone Stands",
+      "parentAsin": "B0EXAMPL4P",
+      "bestSellersRank": "#4,890 in Electronics",
+      "bestSellersRankItems": [
+        {"link": "/gp/bestsellers/electronics/example", "text": "#4,890 in Electronics"}
+      ]
+    }
+  },
+  "follow_seller": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "items": [
+      {
+        "options": "New",
+        "price": "￥2,480",
+        "delivery": "12月10日",
+        "shipsFrom": "Example Shop Tokyo",
+        "soldBy": "Example Shop Tokyo",
+        "hasSoldByLink": true,
+        "isFeatured": true
+      }
+    ]
+  },
+  "reviews": {"ok": true, "skipped": true},
+  "keyword": {"ok": true, "skipped": true},
+  "best_sellers": {"ok": true, "skipped": true}
+}

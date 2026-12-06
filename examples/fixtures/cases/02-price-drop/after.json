@@ -1,0 +1,62 @@
+{
+  "example": true,
+  "note": "EXAMPLE FIXTURE. Not a live Amazon response.",
+  "captured_at": "2026-12-02T12:00:00Z",
+  "target_id": "example-price-drop",
+  "asin": "B0EXAMPLE2",
+  "site": "amz_uk",
+  "label": "Example desk lamp",
+  "our_seller": null,
+  "product_detail": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "product": {
+      "asin": "B0EXAMPLE2",
+      "title": "Example desk lamp",
+      "price": "£27.50",
+      "strikethroughPrice": {"key": "List Price", "value": "£39.99"},
+      "star": "4.4",
+      "rating": "(860)",
+      "brand": "Example Brand",
+      "seller": {"name": "Thames Lighting", "id": "AEXAMPLE0003", "link": "", "hasLink": true},
+      "shipper": "Thames Lighting",
+      "delivery": {"deliveryTime": "Friday, December 12", "fastestDelivery": ""},
+      "inStock": "In Stock",
+      "followSeller": "",
+      "sales": "",
+      "ratingDistribution": [
+        {"star": "5 star", "percentage": "62%"},
+        {"star": "4 star", "percentage": "20%"},
+        {"star": "3 star", "percentage": "8%"},
+        {"star": "2 star", "percentage": "6%"},
+        {"star": "1 star", "percentage": "4%"}
+      ],
+      "category_name": "Desk Lamps",
+      "parentAsin": "B0EXAMPL2P",
+      "bestSellersRank": "#860 in Lighting",
+      "bestSellersRankItems": [
+        {"link": "/gp/bestsellers/lighting/example", "text": "#860 in Lighting"}
+      ]
+    }
+  },
+  "follow_seller": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "items": [
+      {
+        "options": "New",
+        "price": "£27.50",
+        "delivery": "Friday, December 12",
+        "shipsFrom": "Thames Lighting",
+        "soldBy": "Thames Lighting",
+        "hasSoldByLink": true,
+        "isFeatured": true
+      }
+    ]
+  },
+  "reviews": {"ok": true, "skipped": true},
+  "keyword": {"ok": true, "skipped": true},
+  "best_sellers": {"ok": true, "skipped": true}
+}
