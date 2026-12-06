@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amazon-competitor-monitor"
+version = "0.1.0"
+description = "Reference implementation of Amazon competitor monitoring on Pangolinfo's structured Amazon APIs."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Pangolinfo" }]
+keywords = [
+  "amazon",
+  "pangolinfo",
+  "competitor-monitoring",
+  "price-tracking",
+  "buy-box",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://www.pangolinfo.com"
+Documentation = "https://docs.pangolinfo.com"
+Repository = "https://github.com/pangolinfo/amazon-competitor-monitor"
+
+[project.scripts]
+amazon-competitor-monitor = "amazon_competitor_monitor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

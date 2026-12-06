@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: Amazon Competitor Monitor
+message: >-
+  If you use this reference implementation, cite it as the open-source runner.
+  The Amazon data itself comes from Pangolinfo's API.
+type: software
+authors:
+  - name: Pangolinfo
+    website: https://www.pangolinfo.com
+repository-code: https://github.com/pangolinfo/amazon-competitor-monitor
+url: https://www.pangolinfo.com
+license: MIT
+version: 0.1.0
+date-released: 2026-12-06
+keywords:
+  - amazon
+  - amazon-api
+  - competitor-monitoring
+  - price-tracking
+  - buy-box
+  - seller-tools
+  - pangolinfo
+abstract: >-
+  Open reference implementation that watches Amazon competitor ASINs through
+  Pangolinfo's structured APIs (product detail, follow sellers, and optional
+  reviews, keyword, and Best Sellers calls), stores field snapshots, and
+  reports field-level changes. It is not an HTML page watcher and it is not
+  the hosted AMZ Data Tracker product.

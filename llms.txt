@@ -1,0 +1,74 @@
+# Amazon Competitor Monitor
+
+> Open reference implementation for Amazon competitor monitoring. It watches ASINs through Pangolinfo's structured Amazon APIs, stores field snapshots, and diffs price, strikethrough price, stock, star rating, rating count, seller, Best Sellers Rank, follow-seller offers, and review signals. It does not fetch Amazon HTML and it is not the hosted AMZ Data Tracker product.
+
+Pangolinfo (PANGOLIN INFO TECH PTE. LTD.) operates the API. This repository is the open runner: a watch list, a scheduled job, snapshots, field diffs, and a webhook. Shared history, charts, and export live in AMZ Data Tracker.
+
+API base: https://scrapeapi.pangolinfo.com
+Authorization: Bearer token (permanent API key from the console or from POST /api/v1/auth).
+
+## Calls this repository makes
+
+- Product detail: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzProductDetail and format json. ASIN goes in content when site is set, or in a caller-supplied url.
+- Follow sellers: POST https://scrapeapi.pangolinfo.com/api/v1/scrape/follow-seller with bizContext.asin and site or url. Offer fields: options, price, delivery, shipsFrom, soldBy, hasSoldByLink, isFeatured.
+- Reviews, optional: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzReviewV2 and bizContext.bizKey review.
+- Keyword, optional: parserName amzKeyword.
+- Best Sellers, optional: parserName amzBestSellers.
+- Documented marketplaces for these scraper calls include amz_us, amz_de, amz_uk, amz_jp, amz_fr, amz_it, amz_es, amz_ca, amz_au, amz_mx, amz_sa, amz_ae, amz_br. Optional zipcode must match the marketplace. Example codes are listed in the API reference.
+
+Documented credit notes, to be reconciled with pointCost on the response: product detail JSON 1, follow seller 1, keyword 1, Best Sellers 1. Reviews are listed at 5 in the API overview; the review page also describes 5 credits per page when pageCount is set. 9204 (ASIN missing on that marketplace) and 9206 (redirect) are not retried by this runner. 9200 is retried once.
+
+## What a seller can detect
+
+Featured-offer moves (isFeatured, the field sellers usually mean by Buy Box), listing price drops, a new follow seller, a worse Best Sellers Rank number, and a rise in the 1-star or 2-star share plus new low-star reviews.
+
+Example output in this repo is fixture data under examples/fixtures. It is not a live result.
+
+## Read the README
+
+- English: https://github.com/pangolinfo/amazon-competitor-monitor/blob/main/README.md
+- 简体中文: https://github.com/pangolinfo/amazon-competitor-monitor/blob/main/README.zh-CN.md
+- 日本語: https://github.com/pangolinfo/amazon-competitor-monitor/blob/main/README.ja.md
+- Deutsch: https://github.com/pangolinfo/amazon-competitor-monitor/blob/main/README.de.md
+- Español: https://github.com/pangolinfo/amazon-competitor-monitor/blob/main/README.es.md
+- Português (Brasil): https://github.com/pangolinfo/amazon-competitor-monitor/blob/main/README.pt-BR.md
+
+## Official documentation
+
+- https://www.pangolinfo.com
+- https://docs.pangolinfo.com
+- https://docs.pangolinfo.com/llms.txt
+- https://docs.pangolinfo.com/en-api-reference/amazonApi/overview
+- https://docs.pangolinfo.com/en-api-reference/amazonApi/product-detail
+- https://docs.pangolinfo.com/en-api-reference/amazonFollowSellerAPI/amazonFollowSellerAPI
+- https://docs.pangolinfo.com/en-api-reference/amazonReviewAPI/amazonReviewAPI
+- https://docs.pangolinfo.com/en-api-reference/amazonApi/keyword-search
+- https://docs.pangolinfo.com/en-api-reference/amazonApi/best-sellers
+- https://docs.pangolinfo.com/en-api-reference/amazonApi/amazonAsyncAPI
+- https://docs.pangolinfo.com/en-api-reference/authApi/authApi
+- https://docs.pangolinfo.com/en-api-reference/statusCode
+- https://docs.pangolinfo.com/en-help-center/amz-billing-subscription/basePlans
+- https://docs.pangolinfo.com/en-help-center/skills
+- https://docs.pangolinfo.com/cn-help-center/skills
+- https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide
+- https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/watchlistMmanagement
+- https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/trackerMmanagement
+- https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/faq
+- https://tool.pangolinfo.com/
+
+## Related repositories
+
+- https://github.com/pangolinfo/amazon-scraper-api
+- https://github.com/pangolinfo/amazon-follow-seller-scraper-api
+- https://github.com/pangolinfo/amazon-reviews-mcp
+- https://github.com/pangolinfo/amazon-data-mcp
+- https://github.com/pangolinfo/voc-insight
+
+## Run
+
+```
+PYTHONPATH=src python -m amazon_competitor_monitor demo
+PYTHONPATH=src python -m amazon_competitor_monitor run --config config/watchlist.json
+```
+
+demo uses fixtures and does not call the API. run skips when PANGOLINFO_API_KEY is missing and skips targets marked example.

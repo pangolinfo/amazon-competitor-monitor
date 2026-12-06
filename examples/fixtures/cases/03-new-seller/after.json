@@ -1,0 +1,70 @@
+{
+  "example": true,
+  "note": "EXAMPLE FIXTURE. Not a live Amazon response.",
+  "captured_at": "2026-12-02T12:00:00Z",
+  "target_id": "example-new-seller",
+  "asin": "B0EXAMPLE3",
+  "site": "amz_de",
+  "label": "Example water bottle",
+  "our_seller": "Beispiel Handel",
+  "product_detail": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "product": {
+      "asin": "B0EXAMPLE3",
+      "title": "Example water bottle",
+      "price": "24,99€",
+      "strikethroughPrice": null,
+      "star": "4.3",
+      "rating": "(540)",
+      "brand": "Example Brand",
+      "seller": {"name": "Beispiel Handel", "id": "AEXAMPLE0004", "link": "", "hasLink": true},
+      "shipper": "Beispiel Handel",
+      "delivery": {"deliveryTime": "Freitag, 12. Dezember", "fastestDelivery": ""},
+      "inStock": "Auf Lager",
+      "followSeller": "",
+      "sales": "",
+      "ratingDistribution": [
+        {"star": "5 star", "percentage": "60%"},
+        {"star": "4 star", "percentage": "22%"},
+        {"star": "3 star", "percentage": "8%"},
+        {"star": "2 star", "percentage": "5%"},
+        {"star": "1 star", "percentage": "5%"}
+      ],
+      "category_name": "Trinkflaschen",
+      "parentAsin": "B0EXAMPL3P",
+      "bestSellersRank": "#2.100 in Sport",
+      "bestSellersRankItems": [
+        {"link": "/gp/bestsellers/sports/example", "text": "#2.100 in Sport"}
+      ]
+    }
+  },
+  "follow_seller": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "items": [
+      {
+        "options": "New",
+        "price": "24,99€",
+        "delivery": "Freitag, 12. Dezember",
+        "shipsFrom": "Beispiel Handel",
+        "soldBy": "Beispiel Handel",
+        "hasSoldByLink": true,
+        "isFeatured": true
+      },
+      {
+        "options": "New",
+        "price": "21,99€",
+        "delivery": "Samstag, 13. Dezember",
+        "shipsFrom": "Nordlicht Markt",
+        "soldBy": "Nordlicht Markt",
+        "hasSoldByLink": true
+      }
+    ]
+  },
+  "reviews": {"ok": true, "skipped": true},
+  "keyword": {"ok": true, "skipped": true},
+  "best_sellers": {"ok": true, "skipped": true}
+}

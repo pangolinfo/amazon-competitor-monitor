@@ -1,0 +1,72 @@
+{
+  "example": true,
+  "note": "EXAMPLE FIXTURE. Not a live Amazon response.",
+  "captured_at": "2026-12-01T12:00:00Z",
+  "target_id": "example-featured-offer",
+  "asin": "B0EXAMPLE1",
+  "site": "amz_us",
+  "label": "Example stainless kettle",
+  "our_seller": "Northline Home",
+  "product_detail": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "message": "ok",
+    "product": {
+      "asin": "B0EXAMPLE1",
+      "title": "Example stainless kettle",
+      "price": "$29.99",
+      "strikethroughPrice": {"key": "List Price", "value": "$39.99"},
+      "star": "4.6",
+      "rating": "(1,284)",
+      "brand": "Example Brand",
+      "seller": {"name": "Northline Home", "id": "AEXAMPLE0001", "link": "", "hasLink": true},
+      "shipper": "Northline Home",
+      "delivery": {"deliveryTime": "Thursday, December 10", "fastestDelivery": ""},
+      "inStock": "In Stock",
+      "followSeller": "",
+      "sales": "",
+      "ratingDistribution": [
+        {"star": "5 star", "percentage": "70%"},
+        {"star": "4 star", "percentage": "18%"},
+        {"star": "3 star", "percentage": "6%"},
+        {"star": "2 star", "percentage": "4%"},
+        {"star": "1 star", "percentage": "2%"}
+      ],
+      "category_name": "Kettles",
+      "parentAsin": "B0EXAMPL1P",
+      "bestSellersRank": "#1,240 in Kitchen & Dining",
+      "bestSellersRankItems": [
+        {"link": "/gp/bestsellers/kitchen/example", "text": "#1,240 in Kitchen & Dining"}
+      ]
+    }
+  },
+  "follow_seller": {
+    "ok": true,
+    "skipped": false,
+    "code": 0,
+    "message": "ok",
+    "items": [
+      {
+        "options": "New",
+        "price": "$29.99",
+        "delivery": "Thursday, December 10",
+        "shipsFrom": "Northline Home",
+        "soldBy": "Northline Home",
+        "hasSoldByLink": true,
+        "isFeatured": true
+      },
+      {
+        "options": "New",
+        "price": "$31.50",
+        "delivery": "Friday, December 11",
+        "shipsFrom": "Harbor Goods",
+        "soldBy": "Harbor Goods",
+        "hasSoldByLink": true
+      }
+    ]
+  },
+  "reviews": {"ok": true, "skipped": true},
+  "keyword": {"ok": true, "skipped": true},
+  "best_sellers": {"ok": true, "skipped": true}
+}
