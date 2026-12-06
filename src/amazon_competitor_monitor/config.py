@@ -107,13 +107,23 @@ def load_dotenv(path: str | Path = ".env") -> None:
 
 
 def _reject_secrets(raw: dict) -> None:
-    blocked = {"api_key", "token", "password", "webhook_url", "authorization"}
+    blocked = {
+        "api_key",
+        "token",
+        "password",
+        "webhook_url",
+        "authorization",
+        "smtp_password",
+        "feishu_webhook_url",
+        "wecom_webhook_url",
+        "apprise_urls",
+    }
     found = sorted(blocked & {str(key).lower() for key in raw})
     if found:
         raise ConfigError(
             "Do not store secrets in the watch list ("
             + ", ".join(found)
-            + "). Use PANGOLINFO_API_KEY and WEBHOOK_URL in the environment."
+            + "). Put the API key and notification secrets in the environment. See .env.example."
         )
 
 

@@ -1,0 +1,37 @@
+{
+  "notes": "Copy to config/notify.json if you want an explicit channel list. Secrets stay in the environment. This file is not loaded on its own. With no config/notify.json, a channel turns on when its environment variables are set. Enabled false stays off even if the variable is set.",
+  "channels": [
+    {
+      "type": "webhook",
+      "enabled": false,
+      "url_env": "WEBHOOK_URL"
+    },
+    {
+      "type": "email",
+      "enabled": false,
+      "host_env": "SMTP_HOST",
+      "port": 587,
+      "username_env": "SMTP_USERNAME",
+      "password_env": "SMTP_PASSWORD",
+      "from_env": "SMTP_FROM",
+      "to_env": "SMTP_TO",
+      "starttls": true
+    },
+    {
+      "type": "feishu",
+      "enabled": false,
+      "url_env": "FEISHU_WEBHOOK_URL",
+      "secret_env": "FEISHU_WEBHOOK_SECRET"
+    },
+    {
+      "type": "wecom",
+      "enabled": false,
+      "url_env": "WECOM_WEBHOOK_URL"
+    },
+    {
+      "type": "apprise",
+      "enabled": false,
+      "urls_env": "APPRISE_URLS"
+    }
+  ]
+}

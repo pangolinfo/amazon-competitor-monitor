@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amazon-competitor-monitor"
-version = "0.1.0"
-description = "Reference implementation of Amazon competitor monitoring on Pangolinfo's structured Amazon APIs."
+version = "0.2.0"
+description = "Reference implementation of Amazon competitor monitoring on Pangolinfo's structured Amazon APIs, with alerts to the operator's own channels."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -18,6 +18,9 @@ keywords = [
   "buy-box",
 ]
 dependencies = []
+
+[project.optional-dependencies]
+apprise = ["apprise>=1.9"]
 
 [project.urls]
 Homepage = "https://www.pangolinfo.com"

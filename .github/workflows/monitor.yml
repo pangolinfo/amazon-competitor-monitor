@@ -22,6 +22,21 @@ jobs:
           PANGOLINFO_API_KEY: ${{ secrets.PANGOLINFO_API_KEY }}
           PANGOLINFO_API_BASE: https://scrapeapi.pangolinfo.com
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_TO: ${{ secrets.SMTP_TO }}
+          SMTP_STARTTLS: ${{ secrets.SMTP_STARTTLS }}
+          SMTP_SSL: ${{ secrets.SMTP_SSL }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          FEISHU_KEYWORD: ${{ secrets.FEISHU_KEYWORD }}
+          WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+          WECOM_MENTIONED: ${{ secrets.WECOM_MENTIONED }}
+          APPRISE_URLS: ${{ secrets.APPRISE_URLS }}
+          NOTIFY_PLUGINS: ${{ secrets.NOTIFY_PLUGINS }}
         run: |
           set -eu
           if [ -z "${PANGOLINFO_API_KEY}" ]; then
@@ -31,5 +46,8 @@ jobs:
           if [ ! -f config/watchlist.json ]; then
             echo "config/watchlist.json is missing. Copy config/watchlist.example.json, replace the example ASINs, and set example to false. Skipping without calling the API."
             exit 0
+          fi
+          if [ -n "${APPRISE_URLS}" ]; then
+            python -m pip install 'apprise>=1.9'
           fi
           PYTHONPATH=src python -m amazon_competitor_monitor run --config config/watchlist.json --database data/monitor.sqlite3
