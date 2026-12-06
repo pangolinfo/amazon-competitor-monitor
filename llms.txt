@@ -1,32 +1,32 @@
 # Amazon Competitor Monitor
 
-> Open reference implementation for Amazon competitor monitoring. It uses Pangolinfo's API to return price, strikethrough price, stock, star rating, seller, Best Sellers Rank, follow-seller offers, and reviews by ASIN. It periodically fetches those fields for configured targets, stores them, compares them with the previous snapshot, summarizes the change, sends an alert, and adds a suggested next step. It does not fetch Amazon HTML. It is not the hosted AMZ Data Tracker product, and it is not a CRM.
+> Open-source Python and GitHub Actions tracker for five Amazon seller questions: price, Buy Box (featured offer), hijacker / follow seller, Best Sellers Rank, and negative reviews. It calls Pangolinfo's structured ASIN API, stores SQLite and JSON snapshots, diffs those fields, and sends an English alert with a suggested next step. It does not fetch Amazon HTML. You run it yourself. AMZ Data Tracker is the hosted product when a team wants history, charts, and export.
 
-Pangolinfo (PANGOLIN INFO TECH PTE. LTD.) operates the API. This repository is the open runner: a watch list, a scheduled job, snapshots, field diffs, and alerts into the operator's own webhook, email, Feishu or Lark bot, WeCom group bot, or an optional Apprise URL. Shared history, charts, and export live in AMZ Data Tracker.
+Pangolinfo (PANGOLIN INFO TECH PTE. LTD.) operates the API. This repository is the runner: a watch list, a scheduled job, snapshots, field diffs, and alerts to the operator's webhook, email, Feishu or Lark bot, WeCom group bot, or an optional Apprise URL.
 
 API base: https://scrapeapi.pangolinfo.com
-Authorization: Bearer token (permanent API key from the console or from POST /api/v1/auth).
+Authorization: Bearer token from https://tool.pangolinfo.com/ or from POST https://scrapeapi.pangolinfo.com/api/v1/auth.
 
 ## Calls this repository makes
 
-- Product detail: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzProductDetail and format json. ASIN goes in content when site is set, or in a caller-supplied url.
-- Follow sellers: POST https://scrapeapi.pangolinfo.com/api/v1/scrape/follow-seller with bizContext.asin and site or url. Offer fields: options, price, delivery, shipsFrom, soldBy, hasSoldByLink, isFeatured. Sellers usually mean isFeatured when they say Buy Box. There is no separate Buy Box field.
+- Product detail: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzProductDetail and format json. The ASIN goes in content when site is set, or in a caller-supplied url.
+- Follow sellers: POST https://scrapeapi.pangolinfo.com/api/v1/scrape/follow-seller. The request has no parserName. It sends bizContext.asin plus site, or follow_seller_url for a site URL. It does not send a /dp/ product URL. The response example uses parserType amzFollowSeller. Offer fields: options, price, delivery, shipsFrom, soldBy, hasSoldByLink, isFeatured. Sellers usually mean isFeatured when they say Buy Box. There is no separate Buy Box field.
 - Reviews, optional and off by default: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzReviewV2 and bizContext.bizKey review.
-- Keyword, optional and off by default: parserName amzKeyword. One returned page, not a walk of nextPage.
-- Best Sellers, optional and off by default: parserName amzBestSellers. One returned page.
-- Documented marketplaces for these scraper calls include amz_us, amz_de, amz_uk, amz_jp, amz_fr, amz_it, amz_es, amz_ca, amz_au, amz_mx, amz_sa, amz_ae, amz_br. Optional zipcode must match the marketplace. Example codes are listed in the API reference.
+- Keyword, optional and off by default: parserName amzKeyword. One returned page, not a walk of nextPage. Needs content or a url when enabled.
+- Best Sellers, optional and off by default: parserName amzBestSellers. One returned page. Needs content or a url when enabled.
+- Documented marketplaces: amz_us, amz_de, amz_uk, amz_jp, amz_fr, amz_it, amz_es, amz_ca, amz_au, amz_mx, amz_sa, amz_ae, amz_br. Optional zipcode must match the marketplace. Example ZIP codes in the API reference are illustrative, not a closed set.
 
-Documented credit notes, to be reconciled with pointCost on the response: product detail JSON 1, follow seller 1, keyword 1, Best Sellers 1. Reviews are listed at 5 in the API overview; the review page also describes 5 credits per page when pageCount is set. 9204 (ASIN missing on that marketplace) and 9206 (redirect) are not retried by this runner. 9200 is retried once.
+Documented credit notes, reconciled with pointCost on the response: product detail JSON 1, follow seller 1, keyword 1, Best Sellers 1. Reviews are 5 in the API overview, and 5 per page when pageCount is set. The Free plan is documented at 60 credits. AMZ Data Tracker is documented at 1.5 credits per page in its FAQ. 9204 (ASIN missing on that marketplace) and 9206 (redirect) are recorded and not retried. A failed section is not diffed as an empty listing. 9200 and a dropped connection are retried once. 1004 (token) and 2001 (credits), along with the other account-level codes in the client, stop the run.
 
 ## What a seller can detect, and what the alert says
 
-Featured-offer moves (isFeatured), listing price drops, a strikethrough or list-price change, a new follow seller, a worse Best Sellers Rank number, a stock-text change, and a rise in the 1-star or 2-star share plus new low-star reviews.
+Featured-offer moves (isFeatured), a hijacker / follow seller appearing, a price drop, a strikethrough or list-price change, a worse Best Sellers Rank, a stock-text change, and a rise in the 1-star or 2-star share plus new low-star reviews.
 
-Each alert names the watched ASIN, the fields that changed, a short summary, and a suggested next step for that change type. The suggestion helps the operator decide what to inspect next. It is not an official Amazon rule and it does not promise an outcome. Nothing is sent when nothing changed. The first snapshot is only a baseline.
+Each alert names the watched ASIN, the fields that changed, a short summary, and a suggested next step. The suggestion is a triage prompt. It is not an official Amazon rule. Nothing is sent when nothing changed. The first snapshot is only a baseline. Alert body text is English, matching the CLI report.
 
-Channels, all optional, secrets in the environment and not in git: generic JSON webhook (Slack-compatible text field plus an alerts array), SMTP email, Feishu or Lark custom bot, WeCom group bot, and optional Apprise. Personal WeChat has no official API in this repo. Realistic paths are a WeCom group, a webhook the operator already runs, or an Apprise URL. More channels can be registered in code without rewriting the diff.
+Channels, all optional, secrets in the environment and not in git: generic JSON webhook (Slack-compatible text plus an alerts array), SMTP email, Feishu or Lark custom bot, WeCom group bot, and optional Apprise. If config/notify.json is absent, a channel turns on when its variables are set. In that file, enabled: false stays off even if the variable is set, and the loader rejects a raw URL or password. A half-set SMTP block stops the run before any API fetch. Personal WeChat has no official API here. Realistic paths are a WeCom group bot, a webhook the operator already runs, or an Apprise URL. This repo caps the Feishu body at 15,000 bytes as a safety cap, not an official Feishu limit. The full text stays on stdout and in the webhook JSON. WeCom text stays within 2048 bytes.
 
-Example output in this repo is fixture data under examples/fixtures. It is not a live result. demo and the unit tests do not call the API and do not send notifications. The GitHub Action exits 0 without calling the API when PANGOLINFO_API_KEY or config/watchlist.json is missing.
+Example output under examples/fixtures is fixture data, not a live result. demo and the unit tests do not call the API and do not send notifications. config/watchlist.json is gitignored. The GitHub Action exits 0 without calling the API when PANGOLINFO_API_KEY or config/watchlist.json is missing. Apprise is installed in that job only when APPRISE_URLS is set.
 
 ## Read the README
 

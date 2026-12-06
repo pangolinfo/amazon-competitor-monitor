@@ -30,6 +30,45 @@ BANNED = (
 )
 
 
+ANCHORS = (
+    "quick-start",
+    "why-structured-asin-apis-beat-html-watchers",
+    "what-it-detects",
+    "alerts--channels",
+    "api-endpoints--architecture",
+    "self-hosted-repo-vs-amz-data-tracker",
+    "faq",
+)
+VOICE = {
+    "README.md": (
+        "suggested next step",
+        "stops before any API fetch",
+        "Alert body text is English",
+    ),
+    "README.zh-CN.md": (
+        "代理、选择器、反爬都得自己动手，还不一定搞得定",
+        "告警正文是英文",
+        "在发起任何接口请求之前停下来",
+    ),
+    "README.ja.md": (
+        "通知本文は英語です",
+        "API を呼ぶ前に止まります",
+    ),
+    "README.de.md": (
+        "Hinweistext ist Englisch",
+        "vor jedem API-Abruf",
+    ),
+    "README.es.md": (
+        "texto de la alerta va en inglés",
+        "antes de cualquier llamada a la API",
+    ),
+    "README.pt-BR.md": (
+        "texto do alerta fica em inglês",
+        "antes de qualquer chamada à API",
+    ),
+}
+
+
 class CopyTests(unittest.TestCase):
     def test_each_readme_states_the_loop_and_drops_slogan_words(self):
         links = (
@@ -41,6 +80,7 @@ class CopyTests(unittest.TestCase):
             "amazon-reviews-mcp",
             "voc-insight",
         )
+        auth = "POST https://scrapeapi.pangolinfo.com/api/v1/auth"
         for name in READMES:
             text = (ROOT / name).read_text(encoding="utf-8")
             for word in BANNED:
@@ -49,20 +89,36 @@ class CopyTests(unittest.TestCase):
                 self.assertNotIn(needle, haystack, f"{word} in {name}")
             for link in links:
                 self.assertIn(link, text, f"{link} missing from {name}")
-            self.assertIn("<details>", text, name)
-            self.assertIn("{#alerts}" if name != "README.md" else "# Alerts", text, name)
-            self.assertNotIn("自己动手", text) if name != "README.zh-CN.md" else None
+            self.assertNotIn("<!--", text, name)
+            self.assertEqual(text.count("<details>"), 6, name)
+            self.assertEqual(text.count("</details>"), 6, name)
+            self.assertIn(auth, text, name)
+            self.assertNotIn("POST /api/v1/auth", text, name)
+            self.assertIn("enabled: false", text, name)
+            self.assertIn(".gitignore", text, name)
+            self.assertIn("pointCost", text, name)
+            self.assertIn("changedetection.io", text, name)
+            self.assertIn("hijacker", text.lower(), name)
+            self.assertIn("follow seller", text.lower(), name)
+            compact = text.replace(",", "").replace(".", "")
+            self.assertIn("15000", compact, name)
+            for anchor in ANCHORS:
+                self.assertIn(f'href="#{anchor}"', text, name)
+                self.assertIn(f"{{#{anchor}}}", text, name)
+            for phrase in VOICE[name]:
+                self.assertIn(phrase, text, name)
+            if name != "README.zh-CN.md":
+                self.assertNotIn("自己动手", text, name)
 
-        english = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("suggested next step", english)
-        self.assertIn("anti-bot work yourself", english)
-        self.assertIn("sends an alert on the channels you turned on", english)
-        chinese = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
-        self.assertIn("代理、选择器、反爬都得自己动手，还不一定搞得定", chinese)
-        self.assertIn("初步的处理建议", chinese)
         llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
         self.assertIn("suggested next step", llms)
-        self.assertNotIn("preliminary", llms)
+        self.assertIn(auth, llms)
+        self.assertNotIn("preliminary", llms.lower())
+        self.assertIn("hijacker", llms.lower())
+        citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertNotIn("preliminary", citation.lower())
+        self.assertIn("hijacker", citation.lower())
+        self.assertIn("suggested next step", citation)
 
     def test_monitor_workflow_exits_before_install_or_the_api(self):
         text = (ROOT / ".github/workflows/monitor.yml").read_text(encoding="utf-8")
