@@ -91,8 +91,8 @@ def hero():
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, 1600, 8), fill=ACCENT)
     text(draw, (72, 40), "AMAZON COMPETITOR MONITOR", font(20, bold=True), ACCENT)
-    text(draw, (72, 78), "Watch the ASIN. Diff the fields.", font(52, bold=True), INK)
-    subtitle = "Pangolinfo returns price, stock, seller, rank, and follow-seller offers as JSON. A page watcher returns HTML."
+    text(draw, (72, 78), "Check the ASIN, then alert on what changed.", font(42, bold=True), INK)
+    subtitle = "Pangolinfo returns price, strikethrough price, stock, star, seller, BSR, offers, and reviews as JSON. A page watcher returns HTML."
     for index, line in enumerate(wrap(draw, subtitle, font(24), 1400)):
         text(draw, (72, 160 + index * 34), line, font(24), MUTED)
 
@@ -105,7 +105,7 @@ def hero():
     bodies = [
         ["ASIN B0EXAMPLE1", "site amz_us", "zipcode 10041", "your seller name"],
         ["POST /api/v1/scrape", "parser amzProductDetail", "POST …/follow-seller", "price · star · seller", "BSR · offers · reviews"],
-        ["snapshot in SQLite", "price fell", "featured offer moved", "new follow seller", "webhook text + JSON"],
+        ["compare with last snapshot", "short summary", "alert on your channels", "suggested next step", "no send if nothing changed"],
     ]
     for box, title, rows in zip(boxes, titles, bodies):
         card(draw, box, fill=WHITE, outline=ACCENT, width=3)
@@ -149,7 +149,7 @@ def architecture():
     lower = [
         (64, 480, 500, 760, "SQLite + JSON snapshots", "Previous capture is the baseline.\nA failed call is stored as a notice,\nnot as an empty listing."),
         (560, 480, 1000, 760, "Field diff", "price, strikethroughPrice, inStock,\nstar, rating, seller, BSR,\nfollow-seller offers, reviews."),
-        (1060, 480, 1536, 760, "Report and webhook", "Plain text on stdout.\nJSON body with a text field\nfor a Slack incoming webhook."),
+        (1060, 480, 1536, 760, "Report and alerts", "Plain text on stdout.\nWebhook, email, Feishu, WeCom.\nSummary plus a next step."),
     ]
     for x1, y1, x2, y2, title, body in lower:
         card(draw, (x1, y1, x2, y2))
@@ -169,7 +169,7 @@ def flowchart():
         (360, "2", "API key?", "No key: exit 0, no request."),
         (656, "3", "Fetch ASIN", "Detail, follow sellers, optional reviews."),
         (952, "4", "Save snapshot", "SQLite row and a JSON file."),
-        (1248, "5", "Diff and notify", "Webhook only when a field changed."),
+        (1248, "5", "Diff and alert", "Summary and a next step, on the channels you enabled."),
     ]
     for x, number, title, body in steps:
         card(draw, (x, 180, x + 280, 520), outline=ACCENT, width=3)
@@ -195,12 +195,12 @@ def flowchart():
 
 
 def comparison():
-    image = Image.new("RGB", (1600, 980), BG)
+    image = Image.new("RGB", (1600, 1080), BG)
     draw = ImageDraw.Draw(image)
     text(draw, (64, 36), "HTML page watcher  vs  structured ASIN API", font(40, bold=True))
     text(draw, (64, 96), "Same question from a seller: did a competitor move? The two tools answer it differently.", font(22), MUTED)
-    left = (64, 170, 760, 860)
-    right = (840, 170, 1536, 860)
+    left = (64, 170, 760, 960)
+    right = (840, 170, 1536, 960)
     card(draw, left)
     card(draw, right, outline=ACCENT, width=3)
     text(draw, (88, 194), "Generic HTML watcher", font(28, bold=True), MUTED)
@@ -208,10 +208,11 @@ def comparison():
     rows = [
         ("What you point at", "A product page URL", "An ASIN and a site code"),
         ("What changes", "Markup, banners, layout", "price, stock, seller, BSR, offers"),
-        ("Who maintains parsing", "You, per page", "The platform"),
+        ("Who maintains parsing", "You, per page", "Pangolinfo's API"),
         ("Proxies and blocks", "Yours to operate", "Handled with the API call"),
         ("Follow sellers", "Not a field on the HTML diff", "Offer rows, including isFeatured"),
         ("Another competitor", "Another selector set", "Another ASIN on the same call"),
+        ("After a change", "A hash, if you wired an alert", "Summary, the fields, and a next step"),
     ]
     y = 270
     for label, bad, good in rows:
@@ -221,7 +222,7 @@ def comparison():
         text(draw, (88, y), bad, font(22), INK)
         text(draw, (864, y), good, font(22), INK)
         y += 62
-    footer(draw, 1600, 980, "No speed score and no uptime percentage. The difference is what the change is made of.")
+    footer(draw, 1600, 1080, "No speed score and no uptime percentage. The difference is what the change is made of.")
     save(image, "comparison.png")
 
 

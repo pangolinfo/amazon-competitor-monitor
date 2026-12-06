@@ -10,7 +10,7 @@ authors:
 repository-code: https://github.com/pangolinfo/amazon-competitor-monitor
 url: https://www.pangolinfo.com
 license: MIT
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-06
 keywords:
   - amazon
@@ -23,6 +23,7 @@ keywords:
 abstract: >-
   Open reference implementation that watches Amazon competitor ASINs through
   Pangolinfo's structured APIs (product detail, follow sellers, and optional
-  reviews, keyword, and Best Sellers calls), stores field snapshots, and
-  reports field-level changes. It is not an HTML page watcher and it is not
+  reviews, keyword, and Best Sellers calls), stores field snapshots, compares
+  them, and sends a summary plus a suggested next step to the operator's own
+  webhook, email, or chat channel. It is not an HTML page watcher and it is not
   the hosted AMZ Data Tracker product.

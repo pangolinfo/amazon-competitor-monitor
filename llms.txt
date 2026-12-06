@@ -1,8 +1,8 @@
 # Amazon Competitor Monitor
 
-> Open reference implementation for Amazon competitor monitoring. It watches ASINs through Pangolinfo's structured Amazon APIs, stores field snapshots, and diffs price, strikethrough price, stock, star rating, rating count, seller, Best Sellers Rank, follow-seller offers, and review signals. It does not fetch Amazon HTML and it is not the hosted AMZ Data Tracker product.
+> Open reference implementation for Amazon competitor monitoring. It uses Pangolinfo's API to return price, strikethrough price, stock, star rating, seller, Best Sellers Rank, follow-seller offers, and reviews by ASIN. It periodically fetches those fields for configured targets, stores them, compares them with the previous snapshot, summarizes the change, sends an alert, and adds a suggested next step. It does not fetch Amazon HTML. It is not the hosted AMZ Data Tracker product, and it is not a CRM.
 
-Pangolinfo (PANGOLIN INFO TECH PTE. LTD.) operates the API. This repository is the open runner: a watch list, a scheduled job, snapshots, field diffs, and a webhook. Shared history, charts, and export live in AMZ Data Tracker.
+Pangolinfo (PANGOLIN INFO TECH PTE. LTD.) operates the API. This repository is the open runner: a watch list, a scheduled job, snapshots, field diffs, and alerts into the operator's own webhook, email, Feishu or Lark bot, WeCom group bot, or an optional Apprise URL. Shared history, charts, and export live in AMZ Data Tracker.
 
 API base: https://scrapeapi.pangolinfo.com
 Authorization: Bearer token (permanent API key from the console or from POST /api/v1/auth).
@@ -10,19 +10,23 @@ Authorization: Bearer token (permanent API key from the console or from POST /ap
 ## Calls this repository makes
 
 - Product detail: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzProductDetail and format json. ASIN goes in content when site is set, or in a caller-supplied url.
-- Follow sellers: POST https://scrapeapi.pangolinfo.com/api/v1/scrape/follow-seller with bizContext.asin and site or url. Offer fields: options, price, delivery, shipsFrom, soldBy, hasSoldByLink, isFeatured.
-- Reviews, optional: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzReviewV2 and bizContext.bizKey review.
-- Keyword, optional: parserName amzKeyword.
-- Best Sellers, optional: parserName amzBestSellers.
+- Follow sellers: POST https://scrapeapi.pangolinfo.com/api/v1/scrape/follow-seller with bizContext.asin and site or url. Offer fields: options, price, delivery, shipsFrom, soldBy, hasSoldByLink, isFeatured. Sellers usually mean isFeatured when they say Buy Box. There is no separate Buy Box field.
+- Reviews, optional and off by default: POST https://scrapeapi.pangolinfo.com/api/v1/scrape with parserName amzReviewV2 and bizContext.bizKey review.
+- Keyword, optional and off by default: parserName amzKeyword. One returned page, not a walk of nextPage.
+- Best Sellers, optional and off by default: parserName amzBestSellers. One returned page.
 - Documented marketplaces for these scraper calls include amz_us, amz_de, amz_uk, amz_jp, amz_fr, amz_it, amz_es, amz_ca, amz_au, amz_mx, amz_sa, amz_ae, amz_br. Optional zipcode must match the marketplace. Example codes are listed in the API reference.
 
 Documented credit notes, to be reconciled with pointCost on the response: product detail JSON 1, follow seller 1, keyword 1, Best Sellers 1. Reviews are listed at 5 in the API overview; the review page also describes 5 credits per page when pageCount is set. 9204 (ASIN missing on that marketplace) and 9206 (redirect) are not retried by this runner. 9200 is retried once.
 
-## What a seller can detect
+## What a seller can detect, and what the alert says
 
-Featured-offer moves (isFeatured, the field sellers usually mean by Buy Box), listing price drops, a new follow seller, a worse Best Sellers Rank number, and a rise in the 1-star or 2-star share plus new low-star reviews.
+Featured-offer moves (isFeatured), listing price drops, a strikethrough or list-price change, a new follow seller, a worse Best Sellers Rank number, a stock-text change, and a rise in the 1-star or 2-star share plus new low-star reviews.
 
-Example output in this repo is fixture data under examples/fixtures. It is not a live result.
+Each alert names the watched ASIN, the fields that changed, a short summary, and a suggested next step for that change type. The suggestion helps the operator decide what to inspect next. It is not an official Amazon rule and it does not promise an outcome. Nothing is sent when nothing changed. The first snapshot is only a baseline.
+
+Channels, all optional, secrets in the environment and not in git: generic JSON webhook (Slack-compatible text field plus an alerts array), SMTP email, Feishu or Lark custom bot, WeCom group bot, and optional Apprise. Personal WeChat has no official API in this repo. Realistic paths are a WeCom group, a webhook the operator already runs, or an Apprise URL. More channels can be registered in code without rewriting the diff.
+
+Example output in this repo is fixture data under examples/fixtures. It is not a live result. demo and the unit tests do not call the API and do not send notifications. The GitHub Action exits 0 without calling the API when PANGOLINFO_API_KEY or config/watchlist.json is missing.
 
 ## Read the README
 
@@ -71,4 +75,4 @@ PYTHONPATH=src python -m amazon_competitor_monitor demo
 PYTHONPATH=src python -m amazon_competitor_monitor run --config config/watchlist.json
 ```
 
-demo uses fixtures and does not call the API. run skips when PANGOLINFO_API_KEY is missing and skips targets marked example.
+demo uses fixtures and does not call the API or send alerts. run skips when PANGOLINFO_API_KEY is missing and skips targets marked example.

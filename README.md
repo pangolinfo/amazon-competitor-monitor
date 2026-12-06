@@ -1,5 +1,5 @@
 <!--
-Amazon competitor monitoring, price tracking, Buy Box, featured offer, follow sellers, Best Sellers Rank, negative reviews, structured Amazon API versus HTML page watching, Pangolinfo, ASIN watch list, amazon.com, amazon.co.uk
+Amazon competitor monitoring, price tracking, Buy Box, featured offer, follow seller, Best Sellers Rank, BSR, negative reviews, strikethrough price, ASIN structured data versus HTML page watching, price drop alert, Pangolinfo, amazon.com, amazon.co.uk
 -->
 
 <p align="center">
@@ -13,7 +13,7 @@ Amazon competitor monitoring, price tracking, Buy Box, featured offer, follow se
 
 <h1 align="center">Amazon Competitor Monitor</h1>
 
-<p align="center">Watch competitor ASINs as structured fields — price, featured offer, follow sellers, rank, and reviews — on Pangolinfo's official API.</p>
+<p align="center">Scheduled ASIN checks on Pangolinfo's API. When a price, offer, rank, or review field moves, you get a short summary and a suggested next step.</p>
 
 <p align="center">
   <a href="#why-page-watchers-fall-short">Why</a> ·
@@ -22,6 +22,7 @@ Amazon competitor monitoring, price tracking, Buy Box, featured offer, follow se
   <a href="#endpoints-and-fields">APIs</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#run-it">Run</a> ·
+  <a href="#alerts">Alerts</a> ·
   <a href="#case-studies">Cases</a> ·
   <a href="#this-repo-and-amz-data-tracker">Tracker</a> ·
   <a href="#faq">FAQ</a>
@@ -32,39 +33,41 @@ Amazon competitor monitoring, price tracking, Buy Box, featured offer, follow se
   <a href="https://github.com/pangolinfo/amazon-competitor-monitor/actions/workflows/test.yml"><img alt="GitHub Actions test status" src="https://github.com/pangolinfo/amazon-competitor-monitor/actions/workflows/test.yml/badge.svg"></a>
 </p>
 
-Sellers searching for Amazon competitor monitoring are usually asking a short list of questions. Did a rival cut price. Did the featured offer move. Did a new seller show up on the same ASIN. Did Best Sellers Rank get worse. Did 1-star and 2-star reviews jump.
+Sellers looking up Amazon competitor monitoring usually want a few plain answers. Did someone cut the price. Did you lose the featured offer, the row people call the Buy Box. Did a new follow seller land on the ASIN. Did Best Sellers Rank get worse. Did 1-star and 2-star reviews jump.
 
-A generic website change detector, such as [changedetection.io](https://github.com/dgtlmoon/changedetection.io), watches HTML. You bring the URL, the proxy, and the selector, and the alert means the page bytes changed. Amazon competitor work needs the fields above, on a schedule, for many ASINs, with parsing and access kept current when the page layout moves. That is what [Pangolinfo](https://www.pangolinfo.com)'s structured Amazon APIs return, and what this repository diffs.
+Pointing a generic page watcher at an Amazon product URL is a poor fit for that. A tool such as [changedetection.io](https://github.com/dgtlmoon/changedetection.io) watches HTML. You take on the proxy, the selector, and the anti-bot work yourself, and it can still fall over the next time the layout moves. The alert only means the page changed. That might be a carousel, a recommendation row, or delivery text for a different postal code.
+
+This repository does that job instead. It uses [Pangolinfo](https://www.pangolinfo.com/)'s API to return price, strikethrough price, stock, star rating, seller, Best Sellers Rank, follow-seller offers, and reviews for an ASIN. On a schedule it fetches those fields for the targets you configured, stores them, and compares them with the last snapshot. When a field changes it writes a short summary, sends an alert on the channels you turned on, and adds a suggested next step for that kind of change. It does not download Amazon HTML. You run it yourself. It is not a hosted product, and it does not replace [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide).
 
 <p align="center">
-  <img alt="Diagram of Amazon competitor monitoring: a watch list of ASINs and marketplace site codes is sent to Pangolinfo at scrapeapi.pangolinfo.com. The structured API returns JSON fields such as price, star, seller, Best Sellers Rank, and follow-seller offers. Those fields are snapshotted and diffed, then a webhook receives the change. The caption states that the monitor does not fetch Amazon HTML." src="assets/hero.png" width="100%">
+  <img alt="Diagram of an Amazon competitor check. A watch list of an example ASIN, site code, ZIP code, and seller name is sent to Pangolinfo at scrapeapi.pangolinfo.com. The structured API returns JSON for price, star, seller, Best Sellers Rank, follow-seller offers, and reviews. The monitor compares that with the last snapshot, writes a short summary, sends an alert on the channels you enabled, and adds a suggested next step. Nothing is sent when nothing changed. The footer says the monitor does not fetch Amazon HTML." src="assets/hero.png" width="100%">
 </p>
 
 ## Why page watchers fall short
 
-Pointing a page watcher at an Amazon product URL feels quick and then gets expensive to keep.
+Dropping an Amazon product URL into a page watcher feels quick. Keeping it honest is the part that drags.
 
-The page is a rendered storefront, not a stable record. Delivery text depends on the postal code. Carousels, coupons, and recommendation rows change without the offer you care about changing. When Amazon rearranges the markup, the selector is yours to repair. Follow sellers are a list of offers — condition, price, delivery, ships-from, sold-by, and whether that row is the featured offer — and a whole-page diff does not hand you those rows.
+The product page is a rendered storefront, not a stable record. Delivery text follows the postal code. Coupons, carousels, and recommendation rows change when the offer you care about did not. When Amazon rearranges the markup, the selector is yours to fix, and the fix may not hold. Follow sellers are rows: condition, price, delivery, ships-from, sold-by, and whether that row is the featured offer. A whole-page diff does not hand you those rows.
 
-Pangolinfo's [API overview](https://docs.pangolinfo.com/en-api-reference/amazonApi/overview) describes the other shape: send an ASIN, keyword, or product URL and receive structured JSON. The same page says Pangolinfo handles proxies, page access, postal-code targeting, and parsing. You keep the request. The parser name stays `amzProductDetail` or the follow-seller endpoint when the HTML moves.
+Pangolinfo's [API overview](https://docs.pangolinfo.com/en-api-reference/amazonApi/overview) describes the other shape. Send an ASIN, a keyword, or a product URL and you get structured JSON. The same page says Pangolinfo handles proxies, page access, postal-code targeting, and parsing. You still choose the ASIN and read the result. The request stays `amzProductDetail`, or the follow-seller endpoint, when the HTML moves.
 
-That split is the practical difference on the three things sellers ask about:
+That is the practical difference on the three things sellers ask about:
 
-- **Efficiency.** Each check is a documented JSON call (product detail and follow seller are each listed at 1 credit for JSON). You do not download a full product document and re-derive price from a CSS selector. Adding a competitor is another ASIN on the same request shape.
-- **Reliability.** Responses carry `code`, `message`, and `pointCost`. `9204` means the ASIN is not on that marketplace and should not be retried blindly. `9206` means the ASIN redirected; this runner does not follow the destination by itself. `9200` is a timeout. A green "page changed" alert has no equivalent of those outcomes, and a block page can look like a content change.
-- **Scale.** The product-detail, follow-seller, keyword, and Best Sellers references document the same 13 marketplace codes, from `amz_us` and `amz_uk` through `amz_jp`, `amz_de`, `amz_es`, and `amz_br`. The [async API](https://docs.pangolinfo.com/en-api-reference/amazonApi/amazonAsyncAPI) is the documented callback path for high-concurrency work; the docs' index describes it for workloads with 100+ concurrent requests per account. This repository runs the synchronous calls, which is the right size for a scheduled watch list. It does not pretend to be that hosted fleet.
+- **Efficiency.** Each check is a documented JSON call. Product detail and follow seller are each listed at 1 credit for JSON. You do not download a full product document and pull the price back out of a CSS selector. Another competitor is another ASIN on the same request shape.
+- **Reliability.** Responses carry `code`, `message`, and `pointCost`. `9204` means the ASIN is not on that marketplace, so retrying it blindly will not help. `9206` means the ASIN redirected. This runner does not follow the destination by itself. `9200` is a timeout and is retried once. A green "page changed" alert has no equivalent of those outcomes, and a block page can look like a content change.
+- **Scale.** The product-detail, follow-seller, keyword, and Best Sellers references document the same 13 marketplace codes, from `amz_us` and `amz_uk` through `amz_jp`, `amz_de`, `amz_es`, and `amz_br`. The [async API](https://docs.pangolinfo.com/en-api-reference/amazonApi/amazonAsyncAPI) is the documented callback path for high-concurrency work. The docs' index describes it for workloads with 100+ concurrent requests per account. This repository runs the synchronous calls, which fits a scheduled watch list. It is not that hosted fleet.
 
 <p align="center">
-  <img alt="Comparison diagram of a generic HTML page watcher and Pangolinfo structured ASIN monitoring. The HTML column watches a product page URL, markup changes, per-page selectors, and proxies you operate. The API column watches an ASIN plus a site code and diffs price, stock, seller, Best Sellers Rank, and follow-seller rows including isFeatured. The footer says there is no speed score and no uptime percentage; the difference is what the change is made of." src="assets/comparison.png" width="100%">
+  <img alt="Comparison of a generic HTML page watcher and this ASIN monitor. The HTML column points at a product page URL and reacts to markup, banners, and layout. You keep the selectors and the proxies. The API column points at an ASIN plus a site code and compares price, stock, seller, Best Sellers Rank, and follow-seller rows including isFeatured. After a change, the HTML side gives you a hash if you wired an alert. This monitor gives a summary, the fields that moved, and a suggested next step. The footer says there is no speed score and no uptime percentage." src="assets/comparison.png" width="100%">
 </p>
 
 ## What this repository is
 
-This is the open reference implementation: a watch list, the official API, SQLite and JSON snapshots, field-level diffs, a webhook, and a GitHub Action. It is MIT licensed. It runs on your machine or in Actions.
+This is the open reference implementation: a watch list, the official API, SQLite and JSON snapshots, field-level diffs, alerts on channels you configure, and a GitHub Action. It is MIT licensed. It runs on your machine or in Actions.
 
-It is not a hosted product, and it does not replace [AMZ Data Tracker](https://docs.pangolinfo.com/cn-help-center/amz-data-tracker-guide/beginnerGuide). Shared watch lists, task history, charts, and Excel or JSON export live in that product. English billing docs describe the plans as shared by the Scraper API and AMZ Data Tracker. An English beginner guide for Tracker was not present when this README was written; the Chinese guides below are the ones that resolved.
+It is not a hosted product, and it does not replace AMZ Data Tracker. Shared watch lists, task history, charts, and Excel or JSON export live in that product. English billing docs describe the plans as shared by the Scraper API and AMZ Data Tracker. An English beginner guide for Tracker was not present when this README was written. The Chinese guides below are the ones that resolved.
 
-You bring a Pangolinfo token. The console is [tool.pangolinfo.com](https://tool.pangolinfo.com/). The token also comes from `POST https://scrapeapi.pangolinfo.com/api/v1/auth`. The auth guide describes it as a long-lived Bearer credential. The [billing rules](https://docs.pangolinfo.com/en-help-center/amz-billing-subscription/basePlans) document a Free plan of 60 credits. Product-detail JSON and follow seller are each documented at 1 credit per request, so a successful pair is 2 credits before optional reviews, keyword, or Best Sellers. Reconcile that arithmetic with `pointCost` on the response. Plan prices stay on the billing page so this README does not freeze them.
+You bring a Pangolinfo token. The console is [tool.pangolinfo.com](https://tool.pangolinfo.com/). The token also comes from `POST https://scrapeapi.pangolinfo.com/api/v1/auth`. The auth guide describes it as a long-lived Bearer credential. The [billing rules](https://docs.pangolinfo.com/en-help-center/amz-billing-subscription/basePlans) document a Free plan of 60 credits. Product-detail JSON and follow seller are each documented at 1 credit per request, so a successful pair is 2 credits before optional reviews, keyword, or Best Sellers. Reconcile that with `pointCost` on the response. Plan prices stay on the billing page so this README does not freeze them.
 
 ## How the approaches differ
 
@@ -72,10 +75,11 @@ You bring a Pangolinfo token. The console is [tool.pangolinfo.com](https://tool.
 | --- | --- | --- |
 | You configure | A URL, and often a CSS selector or browser step | An ASIN, a documented `site` code, and an optional ZIP code |
 | The alert means | The watched markup changed | A documented field changed: price, strikethrough price, stock, star, rating count, seller, Best Sellers Rank, follow-seller offers, review mix |
-| Parsing and proxies | Yours to keep current | Pangolinfo's, as described in the API overview |
+| Parsing and proxies | Yours to keep current, and the selector can still break | Pangolinfo's, as described in the API overview. You still choose the targets and read the alert |
 | Featured offer | Whatever text your selector still matches | `isFeatured` on a follow-seller row. Sellers usually call that row the Buy Box |
 | The next ASIN | Another page adapter | The same `parserName` and endpoint |
 | Failure you can branch on | A timeout or a hash change, including block pages | `code` values such as `9200`, `9204`, and `9206` |
+| After a change | Whatever notification you bolted on | A summary, the fields that moved, and a suggested next step, sent to the channels you enabled |
 | History, charts, team export | Whatever you build | AMZ Data Tracker for the hosted workflow. This repo stores the snapshots from the runs you execute |
 
 ## Endpoints and fields
@@ -117,21 +121,21 @@ curl -X POST "https://scrapeapi.pangolinfo.com/api/v1/scrape" \
   }'
 ```
 
-`B0EXAMPLE1` is a fixture id from this repo, not a live ASIN. The product-detail guide's own curl uses a real-shaped `/dp/` URL; both forms are documented. Keyword and Best Sellers docs: [keyword search](https://docs.pangolinfo.com/en-api-reference/amazonApi/keyword-search), [Best Sellers](https://docs.pangolinfo.com/en-api-reference/amazonApi/best-sellers). A keyword or Best Sellers check in this runner covers the single page returned by one call. It does not walk `nextPage`.
+`B0EXAMPLE1` is a fixture id from this repo, not a live ASIN. The product-detail guide's own curl uses a real-shaped `/dp/` URL. Both forms are documented. Keyword and Best Sellers docs: [keyword search](https://docs.pangolinfo.com/en-api-reference/amazonApi/keyword-search), [Best Sellers](https://docs.pangolinfo.com/en-api-reference/amazonApi/best-sellers). A keyword or Best Sellers check in this runner covers the single page returned by one call. It does not walk `nextPage`.
 
 ## Architecture
 
 <p align="center">
-  <img alt="Architecture diagram of the reference monitor. A JSON watch list feeds a runner that skips example targets and a missing API key. The client sends a Bearer token to scrapeapi.pangolinfo.com. Parsers are amzProductDetail, the follow-seller endpoint, amzReviewV2, amzKeyword, and amzBestSellers. Snapshots go to SQLite and JSON files. A field diff produces a text report and a webhook body." src="assets/architecture.png" width="100%">
+  <img alt="Architecture of the reference monitor. A JSON watch list feeds a runner that skips example targets and a missing API key. The client sends a Bearer token to scrapeapi.pangolinfo.com. Parsers are amzProductDetail, the follow-seller endpoint, amzReviewV2, amzKeyword, and amzBestSellers. Snapshots go to SQLite and JSON. A field diff produces a text report and alerts through webhook, email, Feishu, or WeCom, with a summary and a suggested next step." src="assets/architecture.png" width="100%">
 </p>
 
 <p align="center">
-  <img alt="Flowchart of one scheduled pass: load the watch list and skip example targets, exit 0 when the API key is missing, fetch product detail and follow sellers with optional reviews, save a SQLite snapshot and a JSON file, then diff and send a webhook only when a field changed. Notes say 9204 and 9206 are not retried, 9200 is retried once, and 1004 or 2001 stops the run." src="assets/flowchart.png" width="100%">
+  <img alt="Flowchart of one scheduled pass. Load the watch list and skip example targets. Exit 0 when the API key is missing, with no request. Fetch product detail and follow sellers, with optional reviews. Save a SQLite snapshot and a JSON file. If a field changed, send a summary and a suggested next step on the channels you enabled. Notes say 9204 and 9206 are not retried, 9200 is retried once, and 1004 or 2001 stops the run." src="assets/flowchart.png" width="100%">
 </p>
 
 ## Run it
 
-Python 3.11 or newer. No third-party packages.
+Python 3.11 or newer. No third-party packages on the default path. Apprise is optional and is imported only if you turn that channel on.
 
 ```bash
 git clone https://github.com/pangolinfo/amazon-competitor-monitor.git
@@ -139,7 +143,7 @@ cd amazon-competitor-monitor
 PYTHONPATH=src python -m amazon_competitor_monitor demo
 ```
 
-`demo` diffs the labeled fixtures and does not call the API. The report is example data.
+`demo` diffs the labeled fixtures and prints the same kind of summary and next step an alert would carry. It does not call the API and it does not send mail, chat, or webhooks.
 
 ```bash
 cp .env.example .env
@@ -164,28 +168,84 @@ Tests:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Optional install: `pip install -e .` then `amazon-competitor-monitor demo`.
+Optional install: `pip install -e .` then `amazon-competitor-monitor demo`. Add Apprise only if you want that channel: `pip install -e '.[apprise]'`.
 
 ## Watch list
 
-`config/watchlist.example.json` shows the shape. Secrets do not go in that file. The loader rejects `api_key` and `webhook_url`. Use `PANGOLINFO_API_KEY` and `WEBHOOK_URL` in the environment.
+`config/watchlist.example.json` shows the shape. Secrets do not go in that file. The loader rejects `api_key`, `webhook_url`, SMTP passwords, and the chat webhook URLs. Put those in the environment. See `.env.example`.
 
 Each target has `id`, `asin` (10 letters or digits), `site`, optional `zipcode`, optional `our_seller` (matched to `soldBy` and the product-detail seller name), and switches for product detail, follow seller, reviews, keyword, and Best Sellers. Reviews default off. `page_count` is 1 to 10. `filter_by_star` accepts the documented values, including `critical` and `one_star`. Keyword and Best Sellers need `content` or a `url` you supply.
 
-Alerts:
+Two thresholds live next to the targets:
 
 - `negative_review_percentage_points` (default 5): a rise in the 1-star or 2-star bucket of `ratingDistribution`.
 - `new_critical_reviews` (default 2): that many new review ids whose `star` text parses to 2 or below.
 
-The webhook is an HTTP POST of JSON. The body has `text` (so a Slack incoming webhook can show it), `changes`, `example`, and `change_count`. Nothing is posted when there is no change. There is no email sender in this repo.
+Snapshots land in `data/monitor.sqlite3` and `data/snapshots/`. `data/` is gitignored. The first successful snapshot is the baseline. It does not alert, because there is nothing to compare yet.
 
-Snapshots land in `data/monitor.sqlite3` and `data/snapshots/`. `data/` is gitignored.
+## Alerts
+
+A change is a documented field moving between two successful snapshots. The alert names the ASIN you watched, lists the fields that moved, gives a short summary, and adds a suggested next step for that kind of change.
+
+The suggestion is there so you can decide what to look at next: the featured offer you lost, a competitor price drop, a new follow seller, a worse Best Sellers Rank, a jump in low-star reviews, a stock-text change, and the other kinds the diff already emits. It is a first look. It is not an official Amazon rule, and it does not promise that matching a price or answering a review will work.
+
+Nothing is sent when nothing changed. `demo` never sends. Tests use fake transports and labeled fixtures. The GitHub Action does not send unless you add secrets, and it still exits 0 without calling the API when the key or `config/watchlist.json` is missing.
+
+You can turn on one channel or several at once. Secrets stay in the environment or in GitHub Actions secrets, not in the repo.
+
+If `config/notify.json` is absent, a channel turns on when its variables are set. `WEBHOOK_URL` alone still works, same as the earlier single-webhook behavior. Copy `config/notify.example.json` to `config/notify.json` when you want an explicit list. In that file, `enabled: false` stays off even if the environment variable is set. The file names the variables (`url_env`, `password_env`, and the others). It does not hold the secret. The loader rejects a raw URL or password in the file.
+
+| Channel | What you set | What gets sent |
+| --- | --- | --- |
+| Webhook | `WEBHOOK_URL` | JSON. `text` is plain language, so a Slack incoming webhook can show it. `changes` is the flat field list. `alerts` groups each ASIN with `watched`, `fields`, `summary`, and `suggestions` for a CRM or your own endpoint. |
+| Email | `SMTP_HOST`, `SMTP_FROM`, `SMTP_TO`. Usually also `SMTP_USERNAME` and `SMTP_PASSWORD` | The same plain-language alert. Port defaults to 587 with STARTTLS. Set `SMTP_SSL=true` for implicit TLS, often on port 465, and set `SMTP_STARTTLS=false`. A half-set SMTP block stops the run before any fetch. |
+| Feishu or Lark | `FEISHU_WEBHOOK_URL` | Custom-bot text. Optional `FEISHU_WEBHOOK_SECRET` when the bot checks a signature. Optional `FEISHU_KEYWORD` when the bot requires a keyword in the text. Feishu and Lark use the same payload. Paste the hook URL the bot gave you. In `notify.json` the type `lark` is an alias of `feishu`, and `wechat_work` is an alias of `wecom`. |
+| WeCom (企业微信) | `WECOM_WEBHOOK_URL` | Group-bot text. Optional `WECOM_MENTIONED` is a comma-separated userid list, or `@all`. Leave it empty if you do not want to ping the room. |
+| Apprise | `APPRISE_URLS` | Optional escape hatch for Discord, Telegram, Microsoft Teams, PagerDuty, and other URLs Apprise already supports. Install with `pip install 'amazon-competitor-monitor[apprise]'`. Left unset, the default run does not import it. |
+
+Personal WeChat is not a channel in this repo. There is no official personal-WeChat or official-account API implemented here. The realistic options are a WeCom group bot, the generic webhook pointed at a bridge you already run, or an Apprise URL for a notifier you already use.
+
+Chat bodies are shortened if they would blow the bot limit. WeCom text stays within 2048 bytes. The stdout report and the webhook JSON keep the full alert.
+
+If one channel fails, the others are still attempted. The process then exits non-zero. The snapshot is already stored, so that same change is not detected again on the next run. Fix the channel and do not expect an automatic replay.
+
+Add another channel without rewriting the diff. Put a module on `PYTHONPATH` that registers itself, and name it in `NOTIFY_PLUGINS` (comma-separated). The CLI imports those modules before it builds the channel list.
+
+```python
+from amazon_competitor_monitor.notify import register_channel
+
+class CrmChannel:
+    name = "crm"
+
+    def __init__(self, token: str):
+        self.token = token
+
+    def send(self, message):
+        body = message.text()
+        payload = message.to_payload()
+        # POST payload to the CRM you operate. Do not log the token.
+
+def build(spec, environ):
+    name = spec["token_env"]
+    token = str(environ.get(name) or "").strip()
+    if not token:
+        raise ValueError(f"{name} is empty.")
+    return CrmChannel(token)
+
+register_channel("crm", build)
+```
+
+```json
+{ "type": "crm", "enabled": true, "token_env": "CRM_TOKEN" }
+```
 
 ## GitHub Actions
 
-[`.github/workflows/test.yml`](.github/workflows/test.yml) runs the unit tests.
+[`.github/workflows/test.yml`](.github/workflows/test.yml) runs the unit tests. It does not call the API and it does not send alerts.
 
-[`.github/workflows/monitor.yml`](.github/workflows/monitor.yml) is scheduled at 06:00 UTC and can be run by hand. It exits 0 without calling the API when the `PANGOLINFO_API_KEY` secret is missing, and when `config/watchlist.json` is missing. Add the secret, and add a watch list on the runner (the example file in git stays `example: true` and is not the file the Action loads). Optional secret: `WEBHOOK_URL`.
+[`.github/workflows/monitor.yml`](.github/workflows/monitor.yml) is scheduled at 06:00 UTC and can be run by hand. It exits 0 without calling the API when the `PANGOLINFO_API_KEY` secret is missing, and when `config/watchlist.json` is missing. Add the secret, and add a watch list on the runner. The example file in git stays `example: true` and is not the file the Action loads.
+
+Optional secrets, all empty by default: `WEBHOOK_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_TO`, `SMTP_STARTTLS`, `SMTP_SSL`, `FEISHU_WEBHOOK_URL`, `FEISHU_WEBHOOK_SECRET`, `FEISHU_KEYWORD`, `WECOM_WEBHOOK_URL`, `WECOM_MENTIONED`, `APPRISE_URLS`, `NOTIFY_PLUGINS`. Apprise is installed in the job only when `APPRISE_URLS` is set. An empty secret leaves that channel off.
 
 ## Case studies
 
@@ -194,7 +254,7 @@ Every figure below is an **example fixture** in [`examples/fixtures`](examples/f
 ### Featured offer lost to a follow seller
 
 <p align="center">
-  <img alt="Before and after diagram for an example US listing. Before, Northline Home is the featured offer at $29.99. After, Harbor Goods is the featured offer at $24.99 while Northline Home remains listed at $29.99. The note says a seller might compare price and delivery with the offer that is now featured. Fixture data, not a live Amazon listing." src="assets/case-featured-offer.png" width="100%">
+  <img alt="Before and after diagram for an example US listing. Before, Northline Home is the featured offer at $29.99. After, Harbor Goods is the featured offer at $24.99 while Northline Home remains listed at $29.99. The note says a seller might compare price and delivery with the offer that is now featured, then decide whether to match, change shipping, or leave it. Fixture data, not a live Amazon listing." src="assets/case-featured-offer.png" width="100%">
 </p>
 
 **What is watched.** Your seller name on the ASIN, the product-detail `seller` and `price`, and follow-seller rows, especially `isFeatured`, `soldBy`, and `price`.
@@ -203,7 +263,7 @@ Every figure below is an **example fixture** in [`examples/fixtures`](examples/f
 
 **What the example shows.** On `amz_us`, the featured row moves from Northline Home at $29.99 to Harbor Goods at $24.99. Northline Home is still on the offer list at $29.99. The product-detail seller and price move with the featured offer.
 
-**What a seller might do next.** Compare your price, delivery, and the shipper with the row that is now `isFeatured` before changing a price. The featured offer and the Buy Box are the same conversation; the field you can branch on is `isFeatured`.
+**What a seller might do next.** Compare your price, delivery, and seller record with the row that now has `isFeatured`. Then decide whether to match the price, change shipping, or leave it. Matching does not guarantee the featured offer comes back. There is no separate Buy Box field. `isFeatured` is the flag you can branch on. Set `our_seller` when you want the alert worded as a loss rather than a generic seller change.
 
 ### A competitor cuts price
 
@@ -217,7 +277,7 @@ Every figure below is an **example fixture** in [`examples/fixtures`](examples/f
 
 **What the example shows.** On `amz_uk`, Thames Lighting stays featured. Price falls from £34.99 to £27.50. `strikethroughPrice` goes from empty to `List Price £39.99`. The key `List Price` is the English label in the field description (the docs also name UVP and Statt).
 
-**What a seller might do next.** Read the current price and the strikethrough value together before matching the cut. A list price appearing is not, by itself, the discount you should advertise.
+**What a seller might do next.** See whether the drop is the featured offer, a strikethrough change, or one follow-seller row. Decide to hold, match, or wait for the next run. Do not describe the gap as a discount until you have read `strikethroughPrice` beside the current price.
 
 ### A new follow seller appears
 
@@ -231,7 +291,7 @@ Every figure below is an **example fixture** in [`examples/fixtures`](examples/f
 
 **What the example shows.** On `amz_de`, Beispiel Handel stays featured at 24,99€. Nordlicht Markt appears at 21,99€, condition New, and is not featured.
 
-**What a seller might do next.** Open that row's price, condition, and delivery before treating it as a Buy Box loss. A cheaper offer can sit on the ASIN without taking `isFeatured`.
+**What a seller might do next.** Read that row's price, condition, and shipping. A cheaper offer can sit on the ASIN without taking `isFeatured`. Decide from the row, not just from the fact that a new seller appeared.
 
 ### Best Sellers Rank slips
 
@@ -245,7 +305,7 @@ Every figure below is an **example fixture** in [`examples/fixtures`](examples/f
 
 **What the example shows.** On `amz_jp`, the Electronics line moves from #1,240 to #4,890. A larger number is a worse rank. Price and seller are unchanged in the fixture, so the alert is the rank rather than a price cut.
 
-**What a seller might do next.** Confirm the category in the rank text, then look at price and recent reviews before changing ads. The ZIP code can change delivery and should stay stable across runs you compare.
+**What a seller might do next.** Confirm the category in `bestSellersRankItems`, then look at price and recent reviews before you change ads. This snapshot does not say why the rank moved. Keep the ZIP code stable across runs you compare, because delivery text is postal-code sensitive.
 
 ### Negative reviews jump
 
@@ -259,14 +319,14 @@ Every figure below is an **example fixture** in [`examples/fixtures`](examples/f
 
 **What the example shows.** On `amz_es`, the 1-star share rises from 4% to 11% (the default alert is a rise of 5 points or more). Star moves from 4.5 to 4.2. Rating count moves from (320) to (328). Two new fixture reviews, `REXAMPLE001` and `REXAMPLE002`, parse as 1-star and 2-star. Titles in the fixture are placeholders.
 
-**What a seller might do next.** Read those 1-star and 2-star reviews before rewriting the listing or answering in public. The distribution spike is visible even when the review call is left off. The review call is what adds ids, titles, and dates, at the documented review credit cost.
+**What a seller might do next.** Read the recent 1-star and 2-star reviews before you edit the listing or reply in public. The distribution spike is visible even when the review call is left off. Turning the review call on adds ids, titles, and dates, at the documented review credit cost. The suggestion is not a policy judgment, and it does not mean a review will be removed.
 
 The same five checks use `site` `amz_br` and a ZIP such as `03001-000` when the storefront is amazon.com.br. The field names do not change by marketplace.
 
 ## Example output
 
 <p align="center">
-  <img alt="Terminal screenshot of the command python -m amazon_competitor_monitor demo. The report is labeled example fixture data, not a live Amazon result, and lists 14 changes across five example ASINs: a featured offer move on amz_us, a price drop on amz_uk, a new follow seller on amz_de, a worse Best Sellers Rank on amz_jp, and a 1-star review spike on amz_es." src="assets/screenshot-cli.png" width="100%">
+  <img alt="Terminal screenshot of python -m amazon_competitor_monitor demo. The report is labeled example fixture data, not a live Amazon result, and lists changes across five example ASINs: a featured offer move on amz_us, a price drop on amz_uk, a new follow seller on amz_de, a worse Best Sellers Rank on amz_jp, and a 1-star review spike on amz_es. Each change has a Next line with a suggested handling step. Nothing was sent." src="assets/screenshot-cli.png" width="100%">
 </p>
 
 <p align="center">
@@ -284,7 +344,7 @@ PYTHONPATH=src python -m amazon_competitor_monitor demo --out examples/sample-re
 | | This repository | AMZ Data Tracker |
 | --- | --- | --- |
 | What it is | Open runner you execute | Hosted product on the Pangolinfo account |
-| You get | Watch list, scheduled fetch, snapshots, field diffs, webhook | Watch objects, tracker tasks, history, export |
+| You get | Watch list, scheduled fetch, snapshots, field diffs, alerts into your own email, chat, or webhook | Watch objects, tracker tasks, history, export |
 | Charts and a shared team workspace | Build them on the snapshot files if you need them | Part of the product. The Chinese guide describes Excel and JSON export, and history on the tracker detail page |
 | Credits | Scraper API `pointCost` | The Tracker FAQ documents 1.5 credits per page |
 
@@ -302,13 +362,13 @@ Guides that resolved when this file was written:
 <details>
 <summary>What is Amazon competitor monitoring with Pangolinfo?</summary>
 
-<p>It is scheduled tracking of competitor ASINs through structured fields: price, strikethrough price, stock, star rating, rating count, seller, Best Sellers Rank, follow-seller offers, and reviews. Pangolinfo returns those fields as JSON. This repository stores them and tells you what changed.</p>
+<p>It is a scheduled check of competitor ASINs through structured fields: price, strikethrough price, stock, star rating, seller, Best Sellers Rank, follow-seller offers, and reviews. Pangolinfo returns those fields as JSON from an ASIN. This repository stores them, compares them with the last snapshot, summarizes what moved, sends an alert, and adds a suggested next step.</p>
 </details>
 
 <details>
 <summary>Why not use changedetection.io or another website change detector?</summary>
 
-<p>Those tools watch a page. Amazon competitor questions are about offers and fields. A page diff mixes layout, ads, and ZIP-specific delivery in with the price, and it does not give you follow-seller rows or <code>isFeatured</code>. You also keep the proxies and the selectors. Here the watch list is ASINs, and parsing stays with the API.</p>
+<p>Those tools watch a page. Amazon competitor questions are about offers and fields. A page diff mixes layout, ads, and ZIP-specific delivery in with the price, and it does not give you follow-seller rows or <code>isFeatured</code>. You also keep the proxies and the selectors, and the selector can still break. Here the watch list is ASINs, and parsing stays with the API.</p>
 </details>
 
 <details>
@@ -320,13 +380,31 @@ Guides that resolved when this file was written:
 <details>
 <summary>How is this different from scraping Amazon HTML myself?</summary>
 
-<p>A do-it-yourself scraper owns proxies, blocking, postal-code sessions, and a parser that breaks when the markup moves. The official client sends a Bearer token to <code>https://scrapeapi.pangolinfo.com</code> and reads documented JSON. The overview states that proxies, page access, postal-code targeting, and parsing are handled on that side.</p>
+<p>A do-it-yourself scraper owns proxies, blocking, postal-code sessions, and a parser that breaks when the markup moves. You have to do that work yourself, and it still may not hold. The official client sends a Bearer token to <code>https://scrapeapi.pangolinfo.com</code> and reads documented JSON. The overview states that proxies, page access, postal-code targeting, and parsing are handled on that side.</p>
 </details>
 
 <details>
 <summary>Which endpoints does this repo call?</summary>
 
-<p><code>POST /api/v1/scrape</code> with <code>amzProductDetail</code>, and optionally <code>amzReviewV2</code>, <code>amzKeyword</code>, and <code>amzBestSellers</code>. Follow sellers use <code>POST /api/v1/scrape/follow-seller</code>. The reference pages are linked in the endpoints section.</p>
+<p><code>POST /api/v1/scrape</code> with <code>amzProductDetail</code>, and optionally <code>amzReviewV2</code>, <code>amzKeyword</code>, and <code>amzBestSellers</code>. Follow sellers use <code>POST /api/v1/scrape/follow-seller</code>. Reviews, keyword, and Best Sellers stay off until you enable them. The reference pages are linked in the endpoints section.</p>
+</details>
+
+<details>
+<summary>How do alerts get to me?</summary>
+
+<p>Set one or more of webhook, email, Feishu or Lark, WeCom, or an optional Apprise URL. See the Alerts section. The body says what was watched, which fields changed, a short summary, and a suggestion. Nothing goes out when nothing changed, and <code>demo</code> never sends. Put the URLs and passwords in the environment, not in git.</p>
+</details>
+
+<details>
+<summary>Can this post to personal WeChat?</summary>
+
+<p>Not through an official personal-WeChat or official-account API. This repo can post to a WeCom group bot, to a generic webhook you already run, or to an Apprise URL you configure. Those are the realistic options.</p>
+</details>
+
+<details>
+<summary>Do the suggestions mean Amazon will do something?</summary>
+
+<p>No. A suggestion is a first look for the person watching the ASIN: compare the featured offer, decide whether to hold or match a price, read the new low-star reviews before you reply. It is not official policy, and it does not promise the outcome.</p>
 </details>
 
 <details>
@@ -338,19 +416,19 @@ Guides that resolved when this file was written:
 <details>
 <summary>What is the difference between this GitHub repo and AMZ Data Tracker?</summary>
 
-<p>This repo is the open reference runner. Tracker is the product for watch objects, scheduled tracker tasks, history, and export. Use the repo to see the API and the diff logic, or to run your own job. Use Tracker when the team needs the workspace.</p>
+<p>This repo is the open reference runner. Tracker is the product for watch objects, scheduled tracker tasks, history, and export. Use the repo to see the API and the diff, or to run your own job and alert your own inbox or chat. Use Tracker when the team needs the workspace.</p>
 </details>
 
 <details>
 <summary>How do I run it locally?</summary>
 
-<p><code>PYTHONPATH=src python -m amazon_competitor_monitor demo</code> needs no key. For a live run, copy <code>.env.example</code> and <code>config/watchlist.example.json</code>, set the token, replace the ASINs, and set <code>example</code> to false.</p>
+<p><code>PYTHONPATH=src python -m amazon_competitor_monitor demo</code> needs no key and sends nothing. For a live run, copy <code>.env.example</code> and <code>config/watchlist.example.json</code>, set the token, replace the ASINs, and set <code>example</code> to false. Add channel variables only for the alerts you want.</p>
 </details>
 
 <details>
 <summary>What happens in GitHub Actions if I have not added an API key?</summary>
 
-<p>The monitor workflow prints that the secret is missing and exits 0. It does not call the API. The test workflow does not need a key.</p>
+<p>The monitor workflow prints that the secret is missing and exits 0. It does not call the API and it does not send notifications. The same exit happens when <code>config/watchlist.json</code> is missing. The test workflow does not need a key.</p>
 </details>
 
 <details>

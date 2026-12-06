@@ -13,6 +13,7 @@ from amazon_competitor_monitor.config import ConfigError, load_dotenv, load_watc
 from amazon_competitor_monitor.constants import API_BASE
 from amazon_competitor_monitor.demo import demo_changes
 from amazon_competitor_monitor.diff import diff_snapshots
+from amazon_competitor_monitor.notify import load_channels
 from amazon_competitor_monitor.runner import RunAbort, run_watchlist
 from amazon_competitor_monitor.store import SnapshotStore
 
@@ -75,6 +76,7 @@ def cmd_run(args) -> int:
             file=sys.stderr,
         )
         return 0
+    channels = load_channels()
     client = None
     if live_targets:
         client = Client(api_key, base_url=os.environ.get("PANGOLINFO_API_BASE", API_BASE))
@@ -82,17 +84,28 @@ def cmd_run(args) -> int:
         watchlist,
         client=client,
         store=SnapshotStore(args.database),
-        webhook_url=os.environ.get("WEBHOOK_URL", "").strip() or None,
+        channels=channels,
         allow_examples=args.allow_examples,
     )
     if result.skipped:
         print(result.reason)
         return 0
     sys.stdout.write(result.report)
-    if result.webhook_sent:
-        print(f"Webhook sent for {len(result.changes)} change(s).")
-    elif result.changes and not os.environ.get("WEBHOOK_URL"):
-        print("WEBHOOK_URL is not set. Changes were printed and stored, not posted.")
+    if result.notifications_sent:
+        print(
+            "Notified via "
+            + ", ".join(result.notifications_sent)
+            + f" for {len(result.changes)} change(s)."
+        )
+    elif result.changes:
+        print("No notification channel is configured. Changes were printed and stored, not sent.")
+    if result.notification_errors:
+        print("Notification failed: " + "; ".join(result.notification_errors), file=sys.stderr)
+        print(
+            "The snapshot is already stored, so this change will not be detected again on the next run.",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 

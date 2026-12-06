@@ -15,7 +15,7 @@ from amazon_competitor_monitor.client import (
 from amazon_competitor_monitor.config import Target, Watchlist
 from amazon_competitor_monitor.constants import ABORT_CODES
 from amazon_competitor_monitor.diff import diff_snapshots
-from amazon_competitor_monitor.notify import NotifyError, build_payload, post_webhook
+from amazon_competitor_monitor.notify import build_message, dispatch
 from amazon_competitor_monitor.parse import (
     follow_section,
     listing_section,
@@ -44,6 +44,8 @@ class RunResult:
     notices: list[dict] = field(default_factory=list)
     report: str = ""
     webhook_sent: bool = False
+    notifications_sent: list[str] = field(default_factory=list)
+    notification_errors: list[str] = field(default_factory=list)
     targets_fetched: int = 0
 
 
@@ -53,6 +55,7 @@ def run_watchlist(
     client: Client | None,
     store: SnapshotStore,
     webhook_url: str | None = None,
+    channels: list | None = None,
     allow_examples: bool = False,
     now: datetime | None = None,
 ) -> RunResult:
@@ -92,23 +95,38 @@ def run_watchlist(
         changes.extend(diff_snapshots(previous, snapshot, alerts))
 
     report = render_report(changes, example=example_output, notices=notices)
-    webhook_sent = False
-    if changes and webhook_url:
-        payload = build_payload(changes, example=example_output, generated_at=stamp)
-        try:
-            post_webhook(webhook_url, payload)
-        except NotifyError as exc:
-            raise RunAbort(str(exc)) from exc
-        webhook_sent = True
+    active = _notification_channels(webhook_url, channels)
+    sent: list[str] = []
+    errors: list[str] = []
+    if changes and active:
+        message = build_message(changes, example=example_output, generated_at=stamp)
+        outcome = dispatch(active, message)
+        sent = outcome.sent
+        errors = outcome.errors
     return RunResult(
         skipped=False,
         reason="",
         changes=changes,
         notices=notices,
         report=report,
-        webhook_sent=webhook_sent,
+        webhook_sent="webhook" in sent,
+        notifications_sent=sent,
+        notification_errors=errors,
         targets_fetched=len(live_targets),
     )
+
+
+def _notification_channels(webhook_url: str | None, channels: list | None) -> list:
+    chosen = list(channels or [])
+    if not webhook_url:
+        return chosen
+    for channel in chosen:
+        if getattr(channel, "name", "") == "webhook" and getattr(channel, "url", None) == webhook_url:
+            return chosen
+    from amazon_competitor_monitor.notify.webhook import WebhookChannel
+
+    chosen.append(WebhookChannel(webhook_url))
+    return chosen
 
 
 def collect_target(client: Client, target: Target, *, captured_at: str) -> tuple[dict, list[dict]]:
