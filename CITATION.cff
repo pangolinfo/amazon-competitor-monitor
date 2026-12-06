@@ -21,9 +21,9 @@ keywords:
   - seller-tools
   - pangolinfo
 abstract: >-
-  Open reference implementation that watches Amazon competitor ASINs through
-  Pangolinfo's structured APIs (product detail, follow sellers, and optional
-  reviews, keyword, and Best Sellers calls), stores field snapshots, compares
-  them, and sends a summary plus a suggested next step to the operator's own
-  webhook, email, or chat channel. It is not an HTML page watcher and it is not
-  the hosted AMZ Data Tracker product.
+  Open-source Python and GitHub Actions runner for scheduled Amazon ASIN
+  checks: price, Buy Box (featured offer), hijacker / follow seller, Best
+  Sellers Rank, and negative reviews. It calls Pangolinfo's structured API,
+  stores snapshots, diffs the fields, and sends an English summary with a
+  suggested next step to the operator's webhook, email, or chat channel. It
+  does not watch Amazon HTML. AMZ Data Tracker is the hosted product.
